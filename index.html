@@ -1,0 +1,1536 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="항공기를 사고 노선을 열어 48개월 동안 항공사를 키우는 브라우저 경영 시뮬레이션 게임. 가상의 경쟁 항공사 4~9곳과 겨뤄요.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%231d5fd1'/%3E%3Cpath d='M19 15v-1.6l-6.2-3.9V5.2a1.2 1.2 0 0 0-2.4 0v4.3L5 13.4V15l5.4-1.7v3.4l-1.6 1.2v1.2l3.2-.8 3.2.8v-1.2l-1.6-1.2v-3.4z' fill='%23fff'/%3E%3C/svg%3E">
+<title>하늘길 경영</title>
+<meta name="claude:search" content="브라우저에서 바로 하는 항공사 경영 시뮬레이션 게임입니다. 항공기를 사고, 노선을 열고, 운임과 서비스를 정하며 48개월 동안 가상의 경쟁 항공사들과 순자산을 겨룹니다. 밝은 푸른색 계열의 모바일 친화 화면이며 타이쿤, 경영 시뮬레이터, 항공사 게임이라고도 부를 수 있습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=Nanum+Gothic+Coding:wght@400;700&display=swap">
+<style>
+:root{
+  /* 레이아웃: 상단 고정 지표 → 탭 → 카드 → 하단 고정 '다음 달' 바. 결산만 어두운 전광판 */
+  --bg:#eef1f6; --surface:#ffffff; --ink:#0f1d33; --muted:#5a6a80; --line:#d8dfe9;
+  --accent:#1d5fd1; --accent-ink:#ffffff; --soft:#e6eefb;
+  --good:#17895a; --bad:#c9372c; --warn:#b7791f; --ai0:#d9480f; --ai1:#2b8a3e; --ai2:#862e9c; --ai3:#c2255c; --ai4:#8f6b00; --ai5:#c92a2a; --ai6:#7b4b2a; --ai7:#5c940d; --ai8:#8c1d40; --ai9:#0b7285; --ai10:#495057; --ai11:#d6336c;
+  --board:#0d1b30; --board-ink:#ffc83a; --board-dim:#8ea0ba; --board-line:#22344f;
+  --font-body:'Nanum Gothic','나눔고딕','NanumGothic','Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+  --font-mono:'Nanum Gothic Coding','나눔고딕코딩','NanumGothicCoding','Nanum Gothic','나눔고딕','Malgun Gothic',monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a111d; --surface:#121c2e; --ink:#e6edf8; --muted:#92a3bc; --line:#24324a;
+    --accent:#6aa2ff; --accent-ink:#071226; --soft:#16253f;
+    --good:#4cc790; --bad:#ff7b6e; --warn:#e8b04b; --ai0:#ff8a4c; --ai1:#51cf66; --ai2:#d28bea; --ai3:#f783ac; --ai4:#ffd43b; --ai5:#ff8787; --ai6:#d9a066; --ai7:#a9e34b; --ai8:#f06595; --ai9:#3bc9db; --ai10:#adb5bd; --ai11:#ffa8a8;
+    --board:#050b15; --board-line:#1a2a42;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0a111d; --surface:#121c2e; --ink:#e6edf8; --muted:#92a3bc; --line:#24324a;
+  --accent:#6aa2ff; --accent-ink:#071226; --soft:#16253f;
+  --good:#4cc790; --bad:#ff7b6e; --warn:#e8b04b; --ai0:#ff8a4c; --ai1:#51cf66; --ai2:#d28bea; --ai3:#f783ac; --ai4:#ffd43b; --ai5:#ff8787; --ai6:#d9a066; --ai7:#a9e34b; --ai8:#f06595; --ai9:#3bc9db; --ai10:#adb5bd; --ai11:#ffa8a8;
+  --board:#050b15; --board-line:#1a2a42;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink); font-family:var(--font-body); font-size:15px; line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 110px;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.wrap{max-width:720px;margin:0 auto}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.dim{color:var(--muted)}
+
+/* 상단 */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;letter-spacing:-.01em}
+.brand svg{width:22px;height:22px;fill:var(--accent)}
+.date{font-family:var(--font-mono);font-size:13px;color:var(--muted);white-space:nowrap}
+.date b{color:var(--ink);font-weight:600}
+.prog{height:3px;background:var(--line);margin-top:10px;border-radius:2px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin-top:10px}
+@media(max-width:480px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+.stat small{display:block;color:var(--muted);font-size:11.5px;letter-spacing:.04em}
+.stat b{font-family:var(--font-mono);font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.neg{color:var(--bad)} .pos{color:var(--good)}
+
+/* 탭 */
+.tabs{display:flex;gap:4px;margin:14px 0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px}
+.tabs button{flex:1;border:0;background:transparent;border-radius:7px;padding:9px 4px;font-weight:600;color:var(--muted);min-width:0}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* 카드 */
+.stack{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.card h2{font-size:16px;margin-bottom:8px}
+.card h3{font-size:16px;font-weight:600}
+.alert{background:color-mix(in srgb,var(--bad) 12%,var(--surface));border:1px solid var(--bad);border-radius:10px;padding:10px 12px;font-size:14px}
+.news{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px}
+.news b{display:block}
+.help{font-size:14px;color:var(--muted)}
+.help ol{margin:6px 0 0;padding-left:20px}
+
+/* 전광판 결산 */
+.board{background:var(--board);color:var(--board-ink);border-radius:10px;padding:14px;font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.board h2{font-family:var(--font-body);font-size:13px;color:var(--board-dim);font-weight:500;letter-spacing:.06em;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
+.brow{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed var(--board-line);font-size:14px}
+.brow span:first-child{color:var(--board-dim);font-family:var(--font-body)}
+.brow.total{border-bottom:0;border-top:1px solid var(--board-dim);margin-top:4px;padding-top:8px;font-weight:600;font-size:16px}
+.board .empty{color:var(--board-dim);font-family:var(--font-body);font-size:14px}
+
+/* 입력 */
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;min-width:64px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 6px;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.seg .ct{margin-left:6px;font-family:var(--font-mono);font-size:12px;opacity:.7}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1.5px solid color-mix(in srgb,var(--c) 40%,transparent);border-radius:14px;padding:7px 12px;font-size:13.5px;font-weight:600;white-space:nowrap;background:color-mix(in srgb,var(--c) 10%,var(--surface));color:var(--c);font-family:inherit}
+.chip .i{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1.3px solid currentColor;font-size:10px;line-height:1;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.ms-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-weight:600;font-size:14px;margin:12px 0 7px}
+.ms-row .mine{color:var(--accent)} .ms-row .tot{color:var(--muted);font-variant-numeric:tabular-nums}
+.msbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line)}
+.msbar i{display:block;height:100%}
+.lnk{display:inline-flex;align-items:center;border:0;background:none;padding:0;color:inherit;font:inherit;font-weight:inherit;text-decoration:underline;text-decoration-color:var(--c);text-underline-offset:4px}
+.sheet{position:fixed;inset:0;z-index:45;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet-back{position:absolute;inset:0;border:0;padding:0;background:rgba(5,11,21,.6)}
+.sheet-card{position:relative;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px 14px 0 0;width:100%;max-width:720px;max-height:88%;overflow:auto;
+  padding:16px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sheet-card .tag{background:transparent;cursor:pointer;font-family:var(--font-body);padding:6px 10px}
+.gh{font-size:13px;color:var(--muted);margin:14px 0 2px;font-weight:600}
+.rrow{display:grid;grid-template-columns:1fr auto auto auto;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.sws{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 12px}
+.sw{width:34px;height:34px;border-radius:50%;border:2px solid var(--surface);background:var(--sw);box-shadow:0 0 0 1px var(--line);padding:0}
+.sw.on{box-shadow:0 0 0 3px var(--ink)}
+.sw:disabled{opacity:.25;cursor:not-allowed}
+.colrow{display:flex;align-items:center;gap:10px}
+input[type=color]{width:46px;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:2px}
+.txt{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+.ma{background:var(--soft);border-radius:10px;padding:12px;margin:16px 0 4px}
+.ma h3{font-size:14px;margin:0 0 6px}
+.ma .metrics{margin:10px 0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted);margin-top:4px}
+.comp{margin:0 0 14px;font-size:13px}
+.rank .rk{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--line)}
+.rank .rk:last-child{border-bottom:0}
+.rank .rk.me{background:var(--soft);border-radius:8px;font-weight:600}
+.rank .nm{display:flex;align-items:center;min-width:0}
+.rank .sub{display:block;color:var(--muted);font-size:12.5px;font-weight:400}
+.cb{position:relative;height:8px;background:var(--line);border-radius:4px;margin:10px 0 12px;overflow:hidden}
+.cb i{display:block;height:100%}
+.cb i.ok{background:var(--good)} .cb i.warn{background:var(--warn)} .cb i.bad{background:var(--bad)}
+.cb::after{content:"";position:absolute;left:70%;top:0;bottom:0;width:2px;background:var(--ink)}
+.cond-ok{color:var(--good)} .cond-warn{color:var(--warn)} .cond-bad{color:var(--bad)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field + .field{margin-top:12px}
+.field label,.field .lab{font-size:13px;font-weight:600}
+.field .hint{font-size:12.5px;color:var(--muted)}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:10px 14px;font-weight:600;width:100%}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.warn{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn:disabled,.stepper button:disabled{opacity:.4;cursor:not-allowed}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+
+/* 노선 */
+.rt-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px}
+.rt-head p{font-size:12.5px}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+.metric{background:var(--bg);border-radius:8px;padding:8px 10px;min-width:0}
+.metric small{display:block;color:var(--muted);font-size:12px}
+.metric b{font-family:var(--font-mono);font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.steps{display:flex;flex-direction:column;gap:6px}
+.step{display:grid;grid-template-columns:76px auto 1fr;align-items:center;gap:10px}
+.step small{color:var(--muted);font-size:12.5px}
+.stepper{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.stepper button{border:0;background:var(--bg);width:38px;height:34px;font-size:18px}
+.stepper output{min-width:36px;text-align:center;font-family:var(--font-mono);font-weight:600}
+.acat{color:var(--muted);font-size:.8em;font-weight:400;margin-left:3px;white-space:nowrap}
+.todo{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.todo:first-of-type{border-top:0}
+.cal{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:84px}
+.calc{height:100%;display:flex;align-items:flex-end}
+.calc i{display:block;width:100%;background:var(--line);border-radius:3px 3px 0 0}
+.calc.nxt i{background:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.calc.now i{background:var(--accent)}
+.calx{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:4px;text-align:center;font-family:var(--font-mono);font-size:11.5px;color:var(--muted)}
+.calx .now{color:var(--accent);font-weight:700}
+.logrow{display:grid;grid-template-columns:82px 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.logrow:first-of-type{border-top:0}
+.rrow.num span:not(:first-child){text-align:right;min-width:48px}
+.rrow.h{color:var(--muted);font-size:12.5px;padding-top:2px}
+.rrow.cur{background:var(--soft);border-radius:6px}
+.grp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;width:100%;background:none;border:0;padding:0;text-align:left;color:inherit;cursor:pointer}
+.grp-head h3{margin:0 0 2px;font-size:15px}
+.grp-r{display:flex;align-items:center;gap:8px;flex:0 0 auto;white-space:nowrap}
+.btn.sm{padding:8px 10px;font-size:13.5px}
+.prows{margin-top:12px}
+.prow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.prow .cb{grid-column:1/-1;margin:6px 0 8px}
+.prow .btn{grid-column:1/-1}
+.tag.bad{color:var(--bad);border-color:var(--bad);font-weight:600}
+.tag.new{color:var(--accent);border-color:var(--accent);font-weight:600}
+.tag{font-family:var(--font-mono);font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:var(--muted);white-space:nowrap}
+
+/* 항공기 */
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:4px 12px;font-size:13.5px;color:var(--muted);margin:6px 0 12px}
+.spec b{color:var(--ink);font-family:var(--font-mono);font-weight:500}
+
+/* 차트 */
+.chart{width:100%;height:auto;display:block}
+.chart .g{stroke:var(--line);stroke-width:1}
+.chart .l{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.chart .d{fill:var(--accent)}
+.chart text{fill:var(--muted);font-family:var(--font-mono);font-size:10px}
+
+/* 하단 바 */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--surface);border-top:1px solid var(--line);
+  padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.bar-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.bar-in .fc{flex:1;min-width:0;font-size:12.5px;color:var(--muted);line-height:1.3}
+.bar-in .fc b{display:block;font-family:var(--font-mono);font-size:16px;font-variant-numeric:tabular-nums}
+.bar-in .btn{width:auto;flex:0 0 auto;padding:12px 18px}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:8px;font-size:14px;z-index:40;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .15s}
+.toast.on{opacity:1}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(5,11,21,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal[hidden]{display:none}
+.modal .card{max-width:420px;width:100%}
+.grade{font-size:26px;font-weight:700;margin:6px 0 2px;letter-spacing:-.02em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+body{margin:0}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="top-row">
+      <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>하늘길 경영<span id="distTag"></span></div>
+      <div class="date" id="date"></div>
+    </div>
+    <div class="prog"><i id="prog"></i></div>
+    <div class="stats" id="stats"></div>
+  </header>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <main id="view" class="stack"></main>
+</div>
+
+<div class="bar"><div class="bar-in">
+  <div class="fc" id="fc"></div>
+  <button class="btn" data-act="next" id="nextBtn">다음 달로</button>
+</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sheet" id="sheet" hidden></div>
+<div class="modal" id="modal" hidden></div>
+
+<script>
+const MONTHS=48, KEY='haneulgil-save-v1';
+const AC={
+  p:{short:'터보프롭기',name:'에어로닉 AT-70(분류: 지역 터보프롭기)',seats:72,range:1800,price:35,maint:0.7,crew:0.6,spd:500,eff:1.1},
+  s:{short:'소형기',name:'아우라 A230(분류: 소형기)',seats:130,range:5500,price:90,maint:1.4,crew:1.0,spd:800,eff:1.0},
+  m:{short:'중형기',name:'아우라 A260(분류: 중형기)',seats:200,range:7500,price:160,maint:2.4,crew:1.6,spd:830,eff:.95},
+  w:{short:'중대형기',name:'보레아 B640(분류: 중대형기)',seats:260,range:11000,price:250,maint:4.0,crew:2.4,spd:850,eff:.95},
+  l:{short:'대형기',name:'보레아 B880(분류: 대형기)',seats:290,range:13500,price:380,maint:5.5,crew:3.2,spd:870,eff:.92},
+  x:{short:'초대형기',name:'보레아 B970(분류: 초대형기)',seats:400,range:14500,price:600,maint:7.5,crew:4.4,spd:880,eff:.88}
+};
+/* 기체 이름은 '기종명(분류: 분류명)'이고, 분류는 작은 회색 글씨로 보여줘요 */
+const acName=t=>{const m=AC[t].name.match(/^(.*?)\(분류: (.*)\)$/); return m?`${m[1]}<span class="acat">(분류: ${m[2]})</span>`:AC[t].name};
+const LEASE=0.013; /* 월 임대료 = 기체 가격의 1.3%, 보증금 2개월분 */
+const ROUTES=[
+  {id:'cju',name:'김포 ↔ 제주',code:'GMP–CJU',dist:450,base:70000,open:1,intl:false},
+  {id:'pus',name:'김포 ↔ 부산',code:'GMP–PUS',dist:325,base:22000,open:1,intl:false},
+  {id:'nrt',name:'인천 ↔ 도쿄',code:'ICN–NRT',dist:1240,base:48000,open:6,intl:true},
+  {id:'kix',name:'인천 ↔ 오사카',code:'ICN–KIX',dist:850,base:42000,open:6,intl:true},
+  {id:'tpe',name:'인천 ↔ 타이베이',code:'ICN–TPE',dist:1480,base:30000,open:7,intl:true},
+  {id:'bkk',name:'인천 ↔ 방콕',code:'ICN–BKK',dist:3700,base:34000,open:10,intl:true},
+  {id:'sin',name:'인천 ↔ 싱가포르',code:'ICN–SIN',dist:4650,base:20000,open:12,intl:true},
+  {id:'syd',name:'인천 ↔ 시드니',code:'ICN–SYD',dist:8300,base:11000,open:20,intl:true},
+  {id:'lax',name:'인천 ↔ 로스앤젤레스',code:'ICN–LAX',dist:9600,base:16000,open:25,intl:true},
+  {id:'cdg',name:'인천 ↔ 파리',code:'ICN–CDG',dist:8950,base:13000,open:25,intl:true}
+];
+ROUTES.push(
+  {id:'pcj',name:'부산 ↔ 제주',code:'PUS–CJU',dist:290,base:30000,open:1,intl:false},
+  {id:'tcj',name:'대구 ↔ 제주',code:'TAE–CJU',dist:270,base:15000,open:1,intl:false},
+  {id:'fuk',name:'인천 ↔ 후쿠오카',code:'ICN–FUK',dist:540,base:36000,open:4,intl:true},
+  {id:'pvg',name:'인천 ↔ 상하이',code:'ICN–PVG',dist:870,base:40000,open:6,intl:true},
+  {id:'pek',name:'인천 ↔ 베이징',code:'ICN–PEK',dist:950,base:36000,open:6,intl:true},
+  {id:'oka',name:'인천 ↔ 오키나와',code:'ICN–OKA',dist:1260,base:20000,open:5,intl:true},
+  {id:'cts',name:'인천 ↔ 삿포로',code:'ICN–CTS',dist:1500,base:26000,open:7,intl:true},
+  {id:'hkg',name:'인천 ↔ 홍콩',code:'ICN–HKG',dist:2090,base:32000,open:8,intl:true},
+  {id:'mnl',name:'인천 ↔ 마닐라',code:'ICN–MNL',dist:2600,base:22000,open:9,intl:true},
+  {id:'ceb',name:'인천 ↔ 세부',code:'ICN–CEB',dist:2800,base:24000,open:9,intl:true},
+  {id:'dad',name:'인천 ↔ 다낭',code:'ICN–DAD',dist:2900,base:28000,open:9,intl:true},
+  {id:'han',name:'인천 ↔ 하노이',code:'ICN–HAN',dist:3000,base:26000,open:9,intl:true},
+  {id:'gum',name:'인천 ↔ 괌',code:'ICN–GUM',dist:3200,base:16000,open:9,intl:true},
+  {id:'sgn',name:'인천 ↔ 호치민',code:'ICN–SGN',dist:3800,base:24000,open:10,intl:true},
+  {id:'kul',name:'인천 ↔ 쿠알라룸푸르',code:'ICN–KUL',dist:4600,base:18000,open:11,intl:true},
+  {id:'del',name:'인천 ↔ 델리',code:'ICN–DEL',dist:5100,base:12000,open:13,intl:true},
+  {id:'dxb',name:'인천 ↔ 두바이',code:'ICN–DXB',dist:6800,base:11000,open:16,intl:true},
+  {id:'hnl',name:'인천 ↔ 호놀룰루',code:'ICN–HNL',dist:7000,base:14000,open:16,intl:true},
+  {id:'ist',name:'인천 ↔ 이스탄불',code:'ICN–IST',dist:8100,base:11000,open:20,intl:true},
+  {id:'yvr',name:'인천 ↔ 밴쿠버',code:'ICN–YVR',dist:8200,base:9000,open:20,intl:true},
+  {id:'fra',name:'인천 ↔ 프랑크푸르트',code:'ICN–FRA',dist:8500,base:12000,open:22,intl:true},
+  {id:'lhr',name:'인천 ↔ 런던',code:'ICN–LHR',dist:8900,base:14000,open:25,intl:true},
+  {id:'sfo',name:'인천 ↔ 샌프란시스코',code:'ICN–SFO',dist:9000,base:13000,open:22,intl:true},
+  {id:'jfk',name:'인천 ↔ 뉴욕',code:'ICN–JFK',dist:11000,base:15000,open:30,intl:true}
+);
+ROUTES.push(
+  /* 김포 */
+  {id:'usn',name:'김포 ↔ 울산',code:'GMP–USN',dist:330,base:9000,open:1,intl:false},
+  {id:'kwj',name:'김포 ↔ 광주',code:'GMP–KWJ',dist:270,base:8000,open:1,intl:false},
+  {id:'gkx',name:'김포 ↔ 오사카',code:'GMP–KIX',dist:840,base:18000,open:5,intl:true},
+  {id:'sha',name:'김포 ↔ 상하이',code:'GMP–SHA',dist:880,base:20000,open:5,intl:true},
+  {id:'hnd',name:'김포 ↔ 도쿄',code:'GMP–HND',dist:1240,base:28000,open:5,intl:true},
+  {id:'tsa',name:'김포 ↔ 타이베이',code:'GMP–TSA',dist:1470,base:14000,open:6,intl:true},
+  /* 김해 */
+  {id:'pfk',name:'부산 ↔ 후쿠오카',code:'PUS–FUK',dist:210,base:12000,open:3,intl:true},
+  {id:'pkx',name:'부산 ↔ 오사카',code:'PUS–KIX',dist:590,base:18000,open:4,intl:true},
+  {id:'pnr',name:'부산 ↔ 도쿄',code:'PUS–NRT',dist:920,base:14000,open:5,intl:true},
+  {id:'ptp',name:'부산 ↔ 타이베이',code:'PUS–TPE',dist:1300,base:12000,open:6,intl:true},
+  {id:'pdd',name:'부산 ↔ 다낭',code:'PUS–DAD',dist:2700,base:14000,open:8,intl:true},
+  {id:'pbk',name:'부산 ↔ 방콕',code:'PUS–BKK',dist:3500,base:12000,open:9,intl:true},
+  /* 대구 */
+  {id:'tkx',name:'대구 ↔ 오사카',code:'TAE–KIX',dist:640,base:10000,open:4,intl:true},
+  {id:'tnr',name:'대구 ↔ 도쿄',code:'TAE–NRT',dist:1000,base:8000,open:5,intl:true},
+  {id:'tdd',name:'대구 ↔ 다낭',code:'TAE–DAD',dist:2800,base:8000,open:7,intl:true},
+  {id:'tbk',name:'대구 ↔ 방콕',code:'TAE–BKK',dist:3600,base:8000,open:8,intl:true},
+  /* 청주 */
+  {id:'jcj',name:'청주 ↔ 제주',code:'CJJ–CJU',dist:250,base:12000,open:1,intl:false},
+  {id:'jkx',name:'청주 ↔ 오사카',code:'CJJ–KIX',dist:720,base:6000,open:4,intl:true},
+  {id:'jdd',name:'청주 ↔ 다낭',code:'CJJ–DAD',dist:2800,base:6000,open:6,intl:true},
+  /* 인천 추가 */
+  {id:'ngo',name:'인천 ↔ 나고야',code:'ICN–NGO',dist:880,base:22000,open:5,intl:true},
+  {id:'ctu',name:'인천 ↔ 청두',code:'ICN–CTU',dist:2200,base:14000,open:8,intl:true},
+  {id:'can',name:'인천 ↔ 광저우',code:'ICN–CAN',dist:2100,base:16000,open:8,intl:true},
+  {id:'uln',name:'인천 ↔ 울란바토르',code:'ICN–ULN',dist:2000,base:12000,open:7,intl:true},
+  {id:'hkt',name:'인천 ↔ 푸켓',code:'ICN–HKT',dist:4600,base:14000,open:10,intl:true},
+  {id:'dps',name:'인천 ↔ 발리',code:'ICN–DPS',dist:5300,base:12000,open:11,intl:true},
+  {id:'cgk',name:'인천 ↔ 자카르타',code:'ICN–CGK',dist:5300,base:11000,open:11,intl:true},
+  {id:'sea',name:'인천 ↔ 시애틀',code:'ICN–SEA',dist:8300,base:9000,open:20,intl:true},
+  {id:'ams',name:'인천 ↔ 암스테르담',code:'ICN–AMS',dist:8500,base:9000,open:22,intl:true},
+  {id:'fco',name:'인천 ↔ 로마',code:'ICN–FCO',dist:8900,base:8000,open:22,intl:true},
+  {id:'bcn',name:'인천 ↔ 바르셀로나',code:'ICN–BCN',dist:9300,base:6000,open:24,intl:true},
+  {id:'akl',name:'인천 ↔ 오클랜드',code:'ICN–AKL',dist:9400,base:6000,open:22,intl:true},
+  {id:'ord',name:'인천 ↔ 시카고',code:'ICN–ORD',dist:10550,base:9000,open:28,intl:true},
+  {id:'yyz',name:'인천 ↔ 토론토',code:'ICN–YYZ',dist:10500,base:8000,open:28,intl:true}
+);
+ROUTES.sort((a,b)=>(a.intl-b.intl)||(a.dist-b.dist));
+const AIRPORTS={ICN:'인천',GMP:'김포',PUS:'김해',TAE:'대구',CJJ:'청주'};
+/* 휴양지는 성수기 변동이 크고, 출장 수요가 많은 도시는 작아요 */
+const LEISURE=new Set(['제주','오키나와','괌','세부','다낭','푸켓','발리','호놀룰루','삿포로','바르셀로나','로마']);
+const BIZ=new Set(['도쿄','상하이','베이징','홍콩','싱가포르','런던','뉴욕','프랑크푸르트','샌프란시스코','시카고','토론토','광저우','두바이']);
+ROUTES.forEach(r=>{r.from=r.code.split('–')[0]; r.to=r.name.split(' ↔ ')[1]; r.amp=LEISURE.has(r.to)?1.7:BIZ.has(r.to)?0.4:1});
+const SEASON=[1.1,.95,.95,1.0,1.05,1.0,1.25,1.3,1.05,1.1,.95,1.1];
+/* 임금 정책과 마일리지 프로그램 */
+const WAGE_NAMES=['','낮음','보통','높음'], WAGE_MUL=[0,.9,1,1.15], WAGE_REP=[0,-6,0,4];
+const LOY_NAMES=['없음','기본','프리미엄'], LOY_COST=[0,2,4], LOY_BOOST=[1,1.06,1.12], LOY_REP=[0,2,4];
+const wageLv=st=>st.wage||2, loyLv=st=>st.loyal||0;
+const demBoost=st=>MKT_BOOST[st.mkt]*LOY_BOOST[loyLv(st)];
+const SVC_NAMES=['','절약형','표준','프리미엄'], MKT_COST=[0,1,3,5], MKT_BOOST=[1,1.05,1.12,1.18];
+const EVENTS=[
+  {t:'국제 유가 급등',d:'유가 지수가 크게 올랐어요. 연료비 부담이 커져요.',f:s=>{s.fuel=clamp(s.fuel*1.35,.6,2.2)}},
+  {t:'유가 하락',d:'원유 가격이 내려 연료비가 줄어요.',f:s=>{s.fuel=clamp(s.fuel*.8,.6,2.2)}},
+  {t:'해외 감염병 확산',d:'국제선 수요가 급감했어요. 몇 달에 걸쳐 서서히 회복돼요.',f:s=>{s.intlShock=.55}},
+  {t:'한류 콘서트 특수',d:'해외 관광 수요가 늘었어요. 국제선 예약이 몰려요.',f:s=>{s.intlShock=1.3}},
+  {t:'태풍 북상',d:'결항 대응 비용 2억을 지출했어요.',f:s=>{s.cash-=2}},
+  {t:'조종사 노조 임금 협상',d:'협상 타결 비용 3억을 지출했어요.',f:s=>{s.cash-=3}},
+  {t:'정부 항공산업 지원금',d:'지원금 3억을 받았어요.',f:s=>{s.cash+=3}},
+  {t:'서비스 평가 우수 항공사 선정',d:'평판이 올랐어요.',f:s=>{s.rep=clamp(s.rep+6,0,100)}},
+  {t:'기내 서비스 불만 확산',d:'온라인에서 불만이 퍼져 평판이 내려갔어요.',f:s=>{s.rep=clamp(s.rep-6,0,100)}}
+];
+
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+EVENTS.push(
+  {t:'경기 호황',d:'소비가 살아나 전체 노선 수요가 늘었어요.',f:s=>{s.econ=clamp((s.econ||1)*1.08,.85,1.2)}},
+  {t:'경기 침체',d:'소비가 위축돼 전체 노선 수요가 줄었어요.',f:s=>{s.econ=clamp((s.econ||1)*0.92,.85,1.2)}}
+);
+const n1=x=>x.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const money=x=>(x<0?'−':'')+n1(Math.abs(x))+'억';
+const signed=x=>(x>0.049?'+':x<-0.049?'−':'')+n1(Math.abs(x))+'억';
+const cls=x=>x>0.049?'pos':x<-0.049?'neg':'';
+const refFare=r=>3+r.dist*0.011;
+const flights=(t,r)=>{const bh=r.dist/AC[t].spd+0.7, rt=2*bh+2.2; if(AC[t].range<r.dist||rt>340) return 0; return 2*Math.floor(340/rt)};
+const book=a=>AC[a.t].price*Math.max(.35,1-.007*a.age);
+const netWorth=s=>s.cash-s.loan+s.fleet.reduce((x,a)=>x+(a.lease?(a.dep||0):book(a)),0);
+const label=m=>`${Math.floor(m/12)+1}년차 ${m%12+1}월`;
+/* 정비 상태: 100에서 시작, 운항하면 매달 깎여요. 70% 미만 운항 기체는 평판을 깎아요 */
+const DEFAULT_COLOR='#1d5fd1';
+const AI_HEX=['#d9480f','#2b8a3e','#862e9c','#c2255c','#8f6b00','#c92a2a','#7b4b2a','#5c940d','#8c1d40','#0b7285','#495057','#d6336c'];
+const COLOR_PRESETS=[['기본 파랑','#1d5fd1'],['남색','#364fc7'],['하늘색','#1098ad'],['초록','#2b8a3e'],['보라','#862e9c'],['분홍','#c2255c'],['빨강','#c92a2a'],['주황','#d9480f'],['금색','#8f6b00'],['검정','#212529']];
+const hexRgb=h=>{const n=parseInt(h.slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255]};
+const colorDist=(a,b)=>{const x=hexRgb(a),y=hexRgb(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])};
+const lum=h=>{const [r,g,b]=hexRgb(h).map(v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)});return 0.2126*r+0.7152*g+0.0722*b};
+const mixHex=(a,b,t)=>{const x=hexRgb(a),y=hexRgb(b);return '#'+x.map((v,i)=>Math.round(v*(1-t)+y[i]*t).toString(16).padStart(2,'0')).join('')};
+function isDark(){
+  const r=document.documentElement, t=r&&r.getAttribute&&r.getAttribute('data-theme');
+  if(t==='dark') return true; if(t==='light') return false;
+  return !!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+}
+/* 내 항공사 색이 화면의 강조색이 돼요. 밝은/어두운 화면에서 잘 보이게 조금 보정해요 */
+function applyTheme(){
+  const r=document.documentElement; if(!r||!r.style) return;
+  const props=['--accent','--accent-ink','--soft'];
+  if(!s.color){props.forEach(q=>r.style.removeProperty(q));return}
+  let c=s.color;
+  if(isDark()){if(lum(c)<0.3) c=mixHex(c,'#ffffff',0.4)} else {if(lum(c)>0.45) c=mixHex(c,'#000000',0.3)}
+  r.style.setProperty('--accent',c);
+  r.style.setProperty('--accent-ink',lum(c)>0.4?'#0b1220':'#ffffff');
+  r.style.setProperty('--soft',`color-mix(in srgb,${c} 14%,var(--surface))`);
+}
+function setColor(hex){
+  if(!/^#[0-9a-fA-F]{6}$/.test(hex)) return false;
+  hex=hex.toLowerCase();
+  if((s.ai||[]).some(x=>colorDist(AI_HEX[x.k],hex)<70)){toast('경쟁사가 쓰는 색과 너무 비슷해요.');return false}
+  s.color=(hex===DEFAULT_COLOR)?null:hex; applyTheme(); return true;
+}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const myName=()=>esc(s.name||'내 항공사');
+const MX_LIMIT=70;
+/* 경영위기기업 지정: 순자산 80억 미만, 현금 마이너스(내 항공사), 또는 지난달 적자가 순자산의 절반 이상이면 지정돼요.
+   기준을 벗어난 상태가 2개월 이어져야 해제돼요 */
+const DIST_NW=80;
+/* 신용등급: 총자산 대비 부채 비율이 낮을수록 이자가 싸요. 경영위기 지정 중이면 월 1.0%예요 */
+const LOAN_GRADES=[['A',0.15,0.005],['B',0.30,0.006],['C',0.45,0.0075],['D',9,0.009]];
+function loanGrade(st){
+  const nw=netWorth(st), ratio=st.loan>0?st.loan/Math.max(1,nw+st.loan):0;
+  const g=LOAN_GRADES.find(q=>ratio<q[1])||LOAN_GRADES[3];
+  return {g:g[0],rate:g[2],ratio};
+}
+const loanRate=st=>isDistress(st)?0.010:loanGrade(st).rate;
+const isDistress=o=>!!(o&&o.distress&&o.distress.on);
+const distressMet=(nw,lastD,cash)=>nw<DIST_NW||cash<0||(lastD<0&&-lastD*2>nw);
+function updateDistress(o,met,m){
+  const d=o.distress||(o.distress={on:false,since:null,ok:0});
+  if(met){d.ok=0; if(!d.on){d.on=true;d.since=m;return 'on'}}
+  else if(d.on){d.ok++; if(d.ok>=2){d.on=false;d.since=null;d.ok=0;return 'off'}}
+  return null;
+}
+const cond=a=>a.cond==null?100:a.cond;
+const mxCost=a=>AC[a.t].maint*(100-cond(a))/100*4;
+const condCls=c=>c>=85?'ok':c>=MX_LIMIT?'warn':'bad';
+function repPenalty(s){
+  let p=0;
+  for(const a of s.fleet){ if(!a.route||a.mx) continue; const c=cond(a); if(c<MX_LIMIT) p+=0.5+(MX_LIMIT-c)/30 }
+  return Math.min(8,p);
+}
+
+/* 경쟁 항공사: 색은 내 항공사(파랑)와 겹치지 않게 주황·초록·보라 */
+const AI_DEF=[
+  {name:'한빛항공',style:'균형형',fare:1.0,rep:55,home:['ICN','GMP'],far:12,nw:260},
+  {name:'다온에어',style:'저가형',fare:0.88,rep:45,home:['PUS','TAE','CJJ','GMP'],far:30,nw:180},
+  {name:'솔라 익스프레스',style:'프리미엄형',fare:1.15,rep:68,home:['ICN'],far:6,nw:320},
+  {name:'누리항공',style:'지역밀착형',fare:0.95,rep:50,home:['GMP','CJJ','TAE','PUS'],far:40,nw:120},
+  {name:'오로라 에어',style:'장거리 특화',fare:1.08,rep:60,home:['ICN'],far:3,nw:150},
+  {name:'미르 익스프레스',style:'신생 저가형',fare:0.85,rep:40,home:['ICN','PUS'],far:36,nw:110},
+  {name:'하늬항공',style:'인천·김해 거점형',fare:0.95,rep:52,home:['ICN','PUS'],far:24,nw:170},
+  {name:'가람에어',style:'지방 연결형',fare:0.92,rep:48,home:['GMP','TAE','PUS'],far:50,nw:140},
+  {name:'그린윙 항공',style:'고급 서비스형',fare:1.12,rep:66,home:['ICN','GMP'],far:18,nw:230},
+  {name:'비상항공',style:'글로벌 확장형',fare:1.0,rep:58,home:['ICN'],far:8,nw:280},
+  {name:'동해에어',style:'지방 저가형',fare:0.9,rep:47,home:['GMP','PUS','TAE'],far:36,nw:150},
+  {name:'아라 익스프레스',style:'수도권 단거리형',fare:0.93,rep:50,home:['ICN','GMP'],far:40,nw:200}
+];
+const MIN_AI=4, MAX_AI=9, MA_LIMIT=0.10; /* 시작할 때 경쟁사 4~9곳 중 무작위, 최대 9곳, 점유율 10% 이하면 인수 가능 */
+const STARTER_OPEN=6; /* 시작할 때 개설비 6억 이하 노선만 시장에 열려 있어요. 나머지는 매달 0~3개씩 새로 열려요 */
+const isAvail=(st,id)=>!!(st.routes[id]&&st.routes[id].avail);
+function wpick(arr,w){let t=arr.reduce((x,a)=>x+w(a),0), v=Math.random()*t; for(const a of arr){v-=w(a); if(v<=0) return a} return arr[arr.length-1]}
+function aiPick(x,month,ok){
+  const d=AI_DEF[x.k];
+  let c=ROUTES.filter(r=>!x.routes[r.id]&&(!ok||ok(r.id))&&(r.dist<5000||month>=d.far));
+  if(!month) c=c.filter(r=>r.id!=='cju'&&r.id!=='pus');
+  const home=c.filter(r=>d.home.includes(r.from)); if(home.length&&Math.random()<0.8) c=home;
+  return c.length?wpick(c,r=>r.base):null;
+}
+function initAI(month,count,ok){
+  const n=count||(MIN_AI+Math.floor(Math.random()*(MAX_AI-MIN_AI+1)));
+  const ks=AI_DEF.map((d,k)=>k);
+  for(let i=ks.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [ks[i],ks[j]]=[ks[j],ks[i]]}
+  const arr=ks.slice(0,n).map(k=>({k,rep:AI_DEF[k].rep,nw:AI_DEF[k].nw+month*7,hist:[AI_DEF[k].nw+month*7],cond:82+Math.round(Math.random()*18),routes:{}}));
+  arr.forEach(x=>{
+    const m=3+Math.floor(Math.random()*4)+Math.floor(month/5);
+    for(let i=0;i<m;i++){const r=aiPick(x,month,ok); if(r) x.routes[r.id]={cap:1+Math.floor(Math.random()*2),fare:AI_DEF[x.k].fare}}
+  });
+  return arr;
+}
+function compInfo(s,r,rs,repF){
+  const list=[];
+  for(const x of (s.ai||[])){const c=x.routes[r.id]; if(c) list.push({x,c})}
+  if(!list.length) return {n:0,share:1,sum:0,h:1,list};
+  const ap=(repF/0.92)*Math.pow(rs.fare,-1.7);
+  let sum=0;
+  for(const it of list){const {x,c}=it; it.a=((0.6+0.8*x.rep/100)/0.92)*Math.pow(c.fare,-1.7)*(0.8+0.1*c.cap); sum+=it.a}
+  const share=ap/(ap+sum);
+  return {n:list.length,share,sum,h:Math.max(0.35,(1+0.35*list.length)*share),list};
+}
+function aiPax(x){
+  let t=0;
+  for(const id in x.routes){const r=ROUTES.find(q=>q.id===id), c=x.routes[id]; if(r) t+=r.base*0.15*c.cap*((0.6+0.8*x.rep/100)/0.92)}
+  return t;
+}
+/* 시장 점유율 추정: 내 월 탑승객과 경쟁사 추정 탑승객의 비율 */
+function shares(s){
+  const me=simulate(s).paxTot, ai=(s.ai||[]).map(x=>({k:x.k,v:aiPax(x)}));
+  const tot=(me+ai.reduce((a,b)=>a+b.v,0))||1, out={me:me/tot};
+  ai.forEach(a=>{out[a.k]=a.v/tot});
+  return out;
+}
+/* 인수하면 경쟁사의 노선을 넘겨받고, 노선마다 필요한 만큼 항공기(2년 사용)를 받아요 */
+/* 경쟁사의 기체는 운항 노선에 필요한 만큼으로 추정해요 (노선별로 수요에 맞는 기종과 대수) */
+/* AI의 정비 방침: 정비 상태가 이 값 아래로 내려가면 정비해요. 70% 기준에 대한 여유가 다르고, 저가형은 아슬아슬하게 운영해요 */
+function aiMxPolicy(d){
+  if(d.fare<=0.92) return {name:'최소형',trig:72};
+  if(d.fare>=1.08) return {name:'신중형',trig:82};
+  return {name:'보통',trig:76};
+}
+const aiCond=x=>x.cond==null?90:x.cond;
+function aiFleetItems(x){
+  const items=[];
+  for(const id of Object.keys(x.routes)){
+    const r=ROUTES.find(q=>q.id===id), c=x.routes[id]; if(!r) continue;
+    const need=r.base*0.15*c.cap;
+    const cands=Object.keys(AC).filter(t=>flights(t,r)>0);
+    const t=cands.find(t=>AC[t].seats*flights(t,r)>=need)||cands[cands.length-1];
+    const n=clamp(Math.ceil(need/(AC[t].seats*flights(t,r))),1,3);
+    for(let i=0;i<n;i++) items.push({t,id});
+  }
+  return items;
+}
+function acqPackage(x){
+  const plan=aiFleetItems(x), items=[]; let value=0, openCost=0, newRoutes=0;
+  const isOpen=id=>!!(s.routes[id]&&s.routes[id].open);
+  for(const id of Object.keys(x.routes)){const r=ROUTES.find(q=>q.id===id); if(r&&!isOpen(id)){openCost+=r.open; newRoutes++}}
+  for(const it of plan){items.push({t:it.t,route:isOpen(it.id)?null:it.id}); value+=AC[it.t].price*0.83}
+  return {items,price:Math.round(0.8*(value+openCost)*(isDistress(x)?0.8:1)*10)/10,newRoutes,routeN:Object.keys(x.routes).length};
+}
+function acquire(k){
+  const x=(s.ai||[]).find(a=>a.k===k); if(!x) return;
+  if((shares(s)[k]||0)>MA_LIMIT){toast('점유율이 10%를 넘어 인수할 수 없어요.');return}
+  const p=acqPackage(x);
+  if(s.cash<p.price){toast('현금이 부족해요. 재무 탭에서 대출을 받을 수 있어요.');return}
+  s.cash-=p.price;
+  p.items.forEach(it=>s.fleet.push({id:s.nextId++,t:it.t,route:it.route,age:24,cond:85}));
+  for(const id of Object.keys(x.routes)){if(s.routes[id]) s.routes[id].open=true}
+  s.rep=clamp(s.rep+3,0,100);
+  (s.acq=s.acq||[]).push(AI_DEF[k].name);
+  s.ai=s.ai.filter(a=>a!==x);
+  s.events=[{t:`${AI_DEF[k].name} 인수 완료`,d:`노선 ${p.routeN}개와 항공기 ${p.items.length}대를 넘겨받았어요. 새로 연 노선에는 항공기가 자동으로 배정됐어요.`}];
+  ui.rival=null; ui.maConfirm=null;
+}
+function foundAI(s){
+  const used=new Set((s.ai||[]).map(x=>x.k));
+  let free=AI_DEF.map((d,k)=>k).filter(k=>!used.has(k));
+  const my=s.color||DEFAULT_COLOR, far=free.filter(k=>colorDist(AI_HEX[k],my)>=70); if(far.length) free=far;
+  if(!free.length) return null;
+  const k=free[Math.floor(Math.random()*free.length)], d=AI_DEF[k];
+  const x={k,rep:d.rep,nw:150+Math.round(Math.random()*60),hist:[],cond:100,routes:{}};
+  for(let i=0;i<2;i++){const r=aiPick(x,s.m,id=>isAvail(s,id)); if(r) x.routes[r.id]={cap:1,fare:d.fare}}
+  x.hist=[x.nw];
+  s.ai.push(x);
+  return x;
+}
+/* 매달 0~3개의 노선이 시장에 새로 열려요. 그중 하나는 이미 경쟁사가 먼저 취항한 채로 나와요 */
+function openNewRoutes(s){
+  const locked=ROUTES.filter(r=>!isAvail(s,r.id));
+  if(!locked.length) return null;
+  const n=Math.min(locked.length,Math.floor(Math.random()*4));
+  if(!n) return null;
+  const opened=[];
+  for(let i=0;i<n;i++){
+    const pool=locked.filter(r=>!opened.includes(r));
+    opened.push(wpick(pool,r=>1/(1+r.open/8)));
+  }
+  opened.forEach(r=>{s.routes[r.id].avail=true; s.routes[r.id].newAt=s.m});
+  /* 하나는 경쟁사가 선점: 거점이 맞는 경쟁사를 더 잘 고르고, 시작 노선 수가 적은 경쟁사를 우선해요 */
+  let claim=null;
+  const target=opened[Math.floor(Math.random()*opened.length)];
+  const cands=(s.ai||[]).filter(x=>!x.routes[target.id]);
+  if(cands.length){
+    const x=wpick(cands,x=>(AI_DEF[x.k].home.includes(target.from)?4:1)*(target.dist<5000||s.m>=AI_DEF[x.k].far?3:1));
+    x.routes[target.id]={cap:1+(Math.random()<0.3?1:0),fare:AI_DEF[x.k].fare};
+    claim={x,r:target};
+  }
+  const name=r=>`${AIRPORTS[r.from]}→${r.to}`;
+  const lines=opened.map(r=>claim&&claim.r===r?`${name(r)}(${AI_DEF[claim.x.k].name}이 선점)`:name(r));
+  return {t:`새 노선 ${opened.length}개 개설`,d:`${lines.join(', ')}. 노선 탭에서 확인하세요.`};
+}
+function aiStep(s){
+  const msgs=[], econ=s.econ==null?1:s.econ, dead=[];
+  for(const x of (s.ai||[])){
+    const d=AI_DEF[x.k], nw0=x.nw;
+    x.rep=clamp(x.rep+(d.rep-x.rep)*0.1+(Math.random()-0.5)*3,15,95);
+    if(isDistress(x)){x.rep=clamp(x.rep-3,15,95); x.nw-=1.5} /* 경영위기 지정: 평판 하락, 금융비용 증가 */
+    const ids=Object.keys(x.routes); let income=0;
+    /* 정비: 상태가 방침 기준 아래면 정비해요. 비용이 부족하면 못 하고, 그러면 70% 아래로 떨어질 수 있어요 */
+    const pol=aiMxPolicy(d); let cnd=aiCond(x), mxNow=false;
+    if(cnd<pol.trig){
+      const fleetMx=aiFleetItems(x).reduce((t,it)=>t+AC[it.t].maint,0);
+      const cost=fleetMx*0.15*(100-cnd)/100*4;
+      if(x.nw>cost+20){x.nw-=cost; cnd=100; mxNow=true}
+    }
+    for(const id of ids){
+      const c=x.routes[id], r=ROUTES.find(q=>q.id===id), mine=s.routes[id]&&s.routes[id].open;
+      c.fare=clamp(c.fare+(d.fare-c.fare)*0.25+(Math.random()-0.5)*0.06,.75,1.3);
+      if(Math.random()<0.08) c.cap=clamp(c.cap+(Math.random()<0.6?1:-1),1,3);
+      /* 내가 같은 노선을 운항하면 수입이 줄고, 내 운임이 더 싸면 더 줄어요 */
+      const squeeze=mine?(s.routes[id].fare<c.fare?0.7:0.85):1;
+      income+=c.cap*(0.5+r.base/60000+r.dist/12000)*Math.sqrt(c.fare)*(r.intl?s.intlShock:1)*squeeze*(0.85+0.3*Math.random());
+      if(c.cap===1&&ids.length>6&&Math.random()<0.03){
+        delete x.routes[id];
+        if(mine) msgs.push({t:`경쟁사 철수: ${d.name}`,d:`${AIRPORTS[r.from]}–${r.to} 노선에서 철수했어요. 수요를 더 가져올 수 있어요.`});
+      }
+    }
+    /* 적자 요인: 부진한 달(파업·수요 급락), 유가 부담, 고정비, 사고·소송 같은 큰 손실 */
+    const slump=Math.random()<0.08?0.55+Math.random()*0.3:1;
+    const fuelCost=income*0.08*s.fuel;
+    x.nw+=income*econ*slump*(mxNow?0.85:1)-fuelCost-(3.5+0.55*ids.length);
+    if(!mxNow) cnd=Math.max(0,cnd-(4+Math.random()*1.5));
+    x.cond=cnd; x.mxNow=mxNow;
+    if(cnd<MX_LIMIT&&ids.length) x.rep=clamp(x.rep-Math.min(8,2+(MX_LIMIT-cnd)/6),0,100);
+    if(Math.random()<0.022) x.nw-=(40+Math.random()*130)*(0.6+0.045*ids.length);
+    /* 적극적 확장: 여유가 있으면 한 달에 두 곳까지 새 노선을 열어요 */
+    const room=6+Math.floor(s.m/3)+(x.nw>300?3:0);
+    const tries=isDistress(x)?0:1+(x.nw>d.nw*1.5?1:0); /* 경영위기 지정 중에는 신규 취항 중단 */
+    for(let t=0;t<tries;t++){
+      if(Object.keys(x.routes).length>=room||Math.random()>=0.55) continue;
+      const r=aiPick(x,s.m,id=>isAvail(s,id));
+      if(!r||x.nw<r.open*0.4+40) continue;
+      x.routes[r.id]={cap:1+(Math.random()<0.3?1:0),fare:d.fare}; x.nw-=r.open*0.4;
+      if(s.routes[r.id]&&s.routes[r.id].open) msgs.push({t:`경쟁사 취항: ${d.name}`,d:`${AIRPORTS[r.from]}–${r.to} 노선에서 경쟁이 시작됐어요. 내 점유율이 줄어들 수 있어요.`});
+    }
+    (x.hist=x.hist||[x.nw]).push(x.nw);
+    const deficit=nw0-x.nw; /* 이번 달 적자폭 (적자일 때만 양수) */
+    if(x.nw<=0||(deficit>0&&x.nw<deficit)){
+      dead.push(x);
+      const why=x.nw<=0?'순자산이 바닥나':`이번 달 적자 ${n1(deficit)}억을 남은 순자산 ${n1(x.nw)}억으로 감당하지 못해`;
+      msgs.unshift({t:`경쟁사 파산: ${d.name}`,d:`${why} 문을 닫았어요. 운항하던 ${Object.keys(x.routes).length}개 노선의 경쟁이 줄어요.`});
+    }else{
+      const ch=updateDistress(x,distressMet(x.nw,x.nw-nw0,0),s.m);
+      if(ch==='on') msgs.push({t:`경영위기 지정: ${d.name}`,d:`순자산 ${n1(x.nw)}억으로 경영이 어려워졌어요. 평판이 깎이고 신규 취항을 못 해요. 인수 가격도 내려가요.`});
+      else if(ch==='off'&&s.ai.length) msgs.push({t:`경영위기 해제: ${d.name}`,d:`재무 상태가 회복돼 지정이 풀렸어요.`});
+    }
+  }
+  if(dead.length) s.ai=s.ai.filter(x=>!dead.includes(x));
+  const n=s.ai.length;
+  const base=s.aiBase||3;
+  if(n<MAX_AI&&((n<base&&Math.random()<0.25)||(n>=base&&Math.random()<0.02))){
+    const x=foundAI(s);
+    if(x) msgs.unshift({t:`신규 항공사 설립: ${AI_DEF[x.k].name}`,d:`${AI_DEF[x.k].style} 항공사가 운항을 시작했어요. 규모가 작아 인수할 기회일 수 있어요.`});
+  }
+  return msgs;
+}
+/* ---- 미션: 최대 3개가 동시에 진행되고, 달성하면 현금과 평판을 받아요 ---- */
+const openCount=st=>ROUTES.filter(r=>st.routes[r.id].open).length;
+const missionFresh=(st,mi)=>(st.rhist||[]).length>(mi.rh0||0);
+function missionValue(st,mi){
+  switch(mi.type){
+    case 'routes': return openCount(st);
+    case 'fleet': return st.fleet.length;
+    case 'rep': return st.rep;
+    case 'lf': return (st.report&&missionFresh(st,mi))?st.report.lf*100:0;
+    case 'profit': return (st.report&&missionFresh(st,mi))?st.report.net:0;
+    case 'maint': return st.fleet.length?st.fleet.reduce((t,a)=>t+cond(a),0)/st.fleet.length:0;
+    case 'debt': return st.loan;
+  }
+  return 0;
+}
+function missionText(mi){
+  return {routes:`운항 노선 ${mi.target}개 달성`,fleet:`항공기 ${mi.target}대 보유`,rep:`평판 ${mi.target}점 달성`,
+    lf:`한 달 탑승률 ${mi.target}% 이상 마감`,profit:`한 달 순이익 ${mi.target}억 이상`,maint:`평균 정비 상태 ${mi.target}% 이상`,debt:'대출 전액 상환'}[mi.type]||'';
+}
+function missionDone(st,mi){const v=missionValue(st,mi); return mi.type==='debt'?(st.loan<=0&&mi.loan0>0):v>=mi.target}
+function makeMission(st,type){
+  const w=1+st.m/30, mi={id:(st.mid=(st.mid||0)+1),type,since:st.m,rh0:(st.rhist||[]).length};
+  const cur=openCount(st), free=ROUTES.filter(r=>isAvail(st,r.id)&&!st.routes[r.id].open).length;
+  if(type==='routes'){if(free<1) return null; mi.target=cur+Math.min(2,free); mi.dl=8; mi.cash=6+4*(mi.target-cur)}
+  else if(type==='fleet'){mi.target=st.fleet.length+2; mi.dl=6; mi.cash=8}
+  else if(type==='rep'){if(st.rep>=88) return null; mi.target=Math.min(95,Math.round(st.rep)+8); mi.dl=8; mi.cash=8}
+  else if(type==='lf'){if(!st.fleet.some(a=>a.route)) return null; mi.target=80; mi.dl=6; mi.cash=8}
+  else if(type==='profit'){const b=st.report?st.report.net:0; mi.target=Math.max(10,Math.round((b>0?b*1.3:10)/5)*5); mi.dl=6; mi.cash=12}
+  else if(type==='maint'){if(!st.fleet.length) return null; mi.target=90; mi.dl=4; mi.cash=6}
+  else if(type==='debt'){if(st.loan<=0) return null; mi.target=0; mi.loan0=st.loan; mi.dl=6; mi.cash=6}
+  else return null;
+  mi.cash=Math.round(mi.cash*w); mi.rep=type==='rep'?1:2; mi.deadline=st.m+mi.dl;
+  return mi;
+}
+function fillMissions(st){
+  st.missions=st.missions||[];
+  const types=['routes','fleet','rep','lf','profit','maint','debt'];
+  let guard=0;
+  while(st.missions.length<3&&guard++<20){
+    const used=new Set(st.missions.map(m=>m.type)), pool=types.filter(t=>!used.has(t));
+    if(!pool.length) break;
+    const mi=makeMission(st,pool[Math.floor(Math.random()*pool.length)]);
+    if(mi) st.missions.push(mi);
+  }
+}
+function checkMissions(st){
+  const evs=[]; st.missions=st.missions||[];
+  for(const mi of [...st.missions]){
+    if(missionDone(st,mi)){
+      st.cash+=mi.cash; st.rep=clamp(st.rep+mi.rep,0,100); st.missionsDone=(st.missionsDone||0)+1;
+      st.missions=st.missions.filter(x=>x!==mi);
+      evs.push({t:'미션 달성',d:`${missionText(mi)} · 보상 ${mi.cash}억, 평판 +${mi.rep}`});
+    }else if(st.m>mi.deadline){
+      st.missions=st.missions.filter(x=>x!==mi);
+      evs.push({t:'미션 기한 만료',d:`${missionText(mi)} 미션을 달성하지 못했어요.`});
+    }
+  }
+  fillMissions(st);
+  return evs;
+}
+function newState(){
+  const routes=Object.fromEntries(ROUTES.map(r=>[r.id,{open:r.id==='cju',fare:1,avail:r.open<=STARTER_OPEN}]));
+  const s={m:0,cash:100,loan:0,rep:40,fuel:1,intlShock:1,svc:2,mkt:0,
+    fleet:[{id:1,t:'s',route:'cju',age:0},{id:2,t:'s',route:'cju',age:0}],nextId:3,
+    routes,
+    report:null,events:[],hist:[],over:null,econ:1,ai:initAI(0,0,id=>routes[id].avail)};
+  s.hist=[netWorth(s)]; s.aiBase=s.ai.length;
+  fillMissions(s);
+  return s;
+}
+function migrate(o){
+  if(!(o&&Array.isArray(o.fleet)&&o.routes&&typeof o.m==='number')) return null;
+  ROUTES.forEach(r=>{if(!o.routes[r.id]) o.routes[r.id]={open:false,fare:1}});
+  ROUTES.forEach(r=>{const rs=o.routes[r.id]; if(rs.avail===undefined) rs.avail=!!(rs.open||r.open<=STARTER_OPEN||(o.ai||[]).some(x=>x.routes&&x.routes[r.id]))});
+  if(!o.ai) o.ai=initAI(o.m,0,id=>o.routes[id].avail);
+  fillMissions(o); return o;
+}
+function load(){
+  try{const raw=localStorage.getItem(KEY); if(raw){const o=migrate(JSON.parse(raw)); if(o) return o}}catch(e){}
+  return newState();
+}
+/* 저장 코드: 진행 상황을 문자열로 복사하거나 붙여넣어 옮겨요 */
+const encodeSave=st=>btoa(unescape(encodeURIComponent(JSON.stringify(st))));
+function decodeSave(txt){try{return migrate(JSON.parse(decodeURIComponent(escape(atob(txt.trim())))))}catch(e){return null}}
+/* 최고 기록: 48개월을 끝낸 게임의 순자산 상위 5개 */
+const BEST_KEY='haneulgil-best-v1';
+function loadBest(){try{const a=JSON.parse(localStorage.getItem(BEST_KEY)); return Array.isArray(a)?a.filter(x=>x&&typeof x.nw==='number'):[]}catch(e){return[]}}
+function recordResult(st){
+  const list=loadBest(), nw=netWorth(st), g=grade(nw)[0];
+  const entry={nw:Math.round(nw*10)/10,g,name:st.name||'하늘길 항공',ai:(st.ai||[]).length};
+  list.push(entry); list.sort((x,y)=>y.nw-x.nw); const rank=list.indexOf(entry); list.length=Math.min(list.length,5);
+  try{localStorage.setItem(BEST_KEY,JSON.stringify(list))}catch(e){}
+  return rank<5?rank:-1;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+let s=load();
+const ui={tab:'home',confirmNew:false,saveBox:null,qty:1,ap:'ICN',rf:'all',df:'all',rival:null,maConfirm:null,nameDraft:null,renameAsk:false,mgOpen:{},fin:'sum',loanAmt:50,home:'now'};
+
+/* ---- 시뮬레이션 ---- */
+function simulate(s,fxo){
+  const season=SEASON[s.m%12], svcMul=[0,.9,1,1.2][s.svc]*WAGE_MUL[wageLv(s)];
+  const mktCost=MKT_COST[s.mkt], loy=LOY_COST[loyLv(s)], boost=demBoost(s), repF=.6+.8*s.rep/100;
+  const fx=fxo!=null?fxo:((s.hedge&&s.hedge.left>0)?s.hedge.fuel:s.fuel); /* 유가 헤지 중이면 고정된 유가 지수를 써요 */
+  let rev=0,varC=0,crew=0,maint=0,lease=0,paxTot=0,seatsTot=0,fareW=0; const rows=[];
+  for(const a of s.fleet){maint+=AC[a.t].maint*(1+a.age/120); if(a.lease) lease+=AC[a.t].price*LEASE}
+  let openN=0;
+  for(const r of ROUTES){
+    const rs=s.routes[r.id]; if(!rs.open) continue; openN++;
+    const ac=s.fleet.filter(a=>a.route===r.id);
+    let seats=0,rCrew=0,rMaint=0,rLease=0,vc=0;
+    for(const a of ac){
+      const T=AC[a.t], st=T.seats*flights(a.t,r)*(a.mx?0.5:1);
+      seats+=st; rCrew+=T.crew*svcMul; rMaint+=T.maint*(1+a.age/120); if(a.lease) rLease+=T.price*LEASE;
+      vc+=st*(1.2+r.dist*0.0058)*(0.4+0.6*fx)*T.eff/10000;
+    }
+    const fare=refFare(r)*rs.fare, shock=r.intl?s.intlShock:1;
+    const dm=(rs.dem==null?1:rs.dem)*(s.econ==null?1:s.econ);
+    const seasonR=1+(season-1)*(r.amp==null?1:r.amp);
+    const ci=compInfo(s,r,rs,repF);
+    const demand=r.base*seasonR*repF*shock*boost*dm*Math.pow(rs.fare,-1.7)*ci.h;
+    const pax=Math.min(seats,demand);
+    const rv=pax*fare/10000;
+    rev+=rv; varC+=vc; crew+=rCrew; paxTot+=pax; seatsTot+=seats; fareW+=pax*rs.fare;
+    rows.push({r,seats,demand,trend:dm,ci,pax,lf:seats?pax/seats:0,rev:rv,profit:rv-vc-rCrew-rMaint-rLease,n:ac.length});
+  }
+  const overhead=3+0.4*openN, interest=s.loan*loanRate(s);
+  const net=rev-varC-maint-crew-lease-overhead-interest-mktCost-loy;
+  return {rev,varC,maint,crew,lease,overhead,interest,mkt:mktCost,loy,net,rows,paxTot,seatsTot,fareW};
+}
+
+function nextMonth(){
+  const p=simulate(s);
+  if(s.hedge&&s.hedge.left>0) s.hedge.left--; /* 이번 달 정산에 쓰인 헤지 1개월 소진 */
+  s.cash+=p.net;
+  const avgF=p.paxTot?p.fareW/p.paxTot:1;
+  const target=45+[0,-15,0,20][s.svc]+(1-avgF)*40+MKT_COST[s.mkt]*0.8+WAGE_REP[wageLv(s)]+LOY_REP[loyLv(s)];
+  s.rep=clamp(s.rep+(target-s.rep)*0.08,0,100);
+  const pen=repPenalty(s);
+  s.rep=clamp(s.rep-pen,0,100);
+  if(isDistress(s)) s.rep=clamp(s.rep-3,0,100); /* 경영위기 지정: 시장 신뢰 하락 */
+  (s.rhist=s.rhist||[]).push({label:label(s.m),rev:p.rev,cost:p.rev-p.net,net:p.net,cash:s.cash});
+  if(s.rhist.length>MONTHS) s.rhist.shift();
+  s.report={label:label(s.m),rev:p.rev,varC:p.varC,maint:p.maint,crew:p.crew,lease:p.lease,overhead:p.overhead,interest:p.interest,mkt:p.mkt,loy:p.loy,net:p.net,pax:p.paxTot,lf:p.seatsTot?p.paxTot/p.seatsTot:0};
+  s.fleet.forEach(a=>{
+    if(a.mx){a.cond=100;a.mx=false}
+    else a.cond=clamp(cond(a)-(a.route?4+a.age/30:0.5),0,100);
+    a.age++;
+  });
+  s.fuel=clamp(s.fuel+(1-s.fuel)*0.12+(Math.random()-0.5)*0.12,.6,2.2);
+  s.intlShock=1+(s.intlShock-1)*0.65;
+  /* 경기와 노선별 수요는 매달 조금씩 흔들리며 기준(100)으로 돌아가려 해요 */
+  const ec=s.econ==null?1:s.econ;
+  s.econ=clamp(ec+(1-ec)*0.05+(Math.random()-0.5)*0.03,.85,1.2);
+  for(const id in s.routes){const rs=s.routes[id], d=rs.dem==null?1:rs.dem; rs.prev=d; rs.dem=clamp(d+(1-d)*0.15+(Math.random()-0.5)*0.12,.55,1.6)}
+  const hedgeEnd=s.hedge&&s.hedge.left===0&&!s.hedge.done; if(hedgeEnd) s.hedge.done=true;
+  s.events=pen>0?[{t:'정비 불량으로 평판 하락',d:`정비 상태가 ${MX_LIMIT}% 미만인 기체를 띄워 평판이 ${n1(pen)}점 내려갔어요.`}]:[];
+  if(hedgeEnd) s.events.push({t:'유가 헤지가 끝났어요',d:'이제부터 시장 유가를 그대로 적용받아요.'});
+  if(Math.random()<0.35){const ev=EVENTS[Math.floor(Math.random()*EVENTS.length)], union=ev.t==='조종사 노조 임금 협상';
+    if(union&&wageLv(s)===3){/* 높은 임금 정책: 노조와 갈등이 없어요 */}
+    else{ev.f(s); s.events.push({t:ev.t,d:ev.d}); if(union&&wageLv(s)===1){s.cash-=3; s.rep=clamp(s.rep-3,0,100); s.events.push({t:'낮은 임금 정책의 대가',d:'협상이 길어져 추가 비용 3억과 평판 3점을 잃었어요.'})}}}
+  if(Math.random()<0.3){
+    const dests=[...new Set(ROUTES.map(r=>r.to))], to=dests[Math.floor(Math.random()*dests.length)], up=Math.random()<0.5;
+    ROUTES.filter(r=>r.to===to).forEach(r=>{const rs=s.routes[r.id]; rs.dem=clamp((rs.dem==null?1:rs.dem)*(up?1.35:0.65),.55,1.6)});
+    s.events.push(up?{t:`${to} 관광 붐`,d:`${to} 노선 수요가 크게 늘었어요. 시간이 지나면 서서히 가라앉아요.`}:{t:`${to} 수요 위축`,d:`${to} 노선 수요가 줄었어요. 서서히 회복돼요.`});
+  }
+  aiStep(s).slice(0,3).forEach(m=>s.events.push(m));
+  {const ev=openNewRoutes(s); if(ev) s.events.push(ev)}
+  s.m++;
+  s.hist.push(netWorth(s));
+  {
+    const nwNow=netWorth(s), lastD=s.hist[s.hist.length-1]-s.hist[s.hist.length-2];
+    const ch=updateDistress(s,distressMet(nwNow,lastD,s.cash),s.m);
+    if(ch==='on') s.events.push({t:'경영위기기업으로 지정됐어요',d:'평판이 매달 3점 깎이고, 대출 이자가 월 1.0%로 올라요. 신규 노선을 열 수 없고, 임대 보증금이 4개월분이 돼요.'});
+    else if(ch==='off') s.events.push({t:'경영위기 지정이 해제됐어요',d:'재무 상태가 회복돼 패널티가 없어졌어요.'});
+  }
+  checkMissions(s).forEach(e=>s.events.push(e));
+  {const lbl=label(s.m-1); s.log=s.log||[]; s.events.forEach(e=>s.log.unshift({label:lbl,t:e.t,d:e.d})); if(s.log.length>40) s.log.length=40;}
+  if(s.cash<-20) s.over='bankrupt'; else if(s.m>=MONTHS) s.over='end';
+  if(s.over==='end'&&s.rank==null) s.rank=recordResult(s);
+}
+
+function grade(v){
+  if(v<200) return ['적자 노선의 항공사','자산이 시작할 때보다 줄었어요. 운임과 노선을 다시 살펴보세요.'];
+  if(v<400) return ['지역 항공사','안정적으로 버텼어요. 장거리 노선에 도전해 볼 만해요.'];
+  if(v<800) return ['성장하는 항공사','국내외 네트워크를 제대로 키웠어요.'];
+  if(v<1500) return ['메이저 항공사','대형기와 장거리 노선으로 큰 수익을 냈어요.'];
+  return ['글로벌 플래그십 항공사','완벽에 가까운 경영이었어요.'];
+}
+
+/* ---- 화면 ---- */
+const $=q=>document.querySelector(q);
+function renderTop(){
+  const nw=netWorth(s);
+  $('#distTag').innerHTML=isDistress(s)?'<span class="tag bad" style="margin-left:8px">경영위기</span>':'';
+  $('#date').innerHTML=`<b>${label(Math.min(s.m,MONTHS-1))}</b> · ${Math.min(s.m,MONTHS)}/${MONTHS}`;
+  $('#prog').style.width=(100*Math.min(s.m,MONTHS)/MONTHS)+'%';
+  $('#stats').innerHTML=`
+    <div class="stat"><small>현금</small><b class="${s.cash<0?'neg':''}">${money(s.cash)}</b></div>
+    <div class="stat"><small>부채</small><b>${money(s.loan)}</b></div>
+    <div class="stat"><small>평판</small><b>${Math.round(s.rep)}<span class="dim"> / 100</span></b></div>
+    <div class="stat"><small>순자산</small><b>${money(nw)}</b></div>`;
+  const tabs=[['home','경영'],['routes','노선'],['fleet','도입'],['mgmt','관리'],['money','재무']];
+  $('#tabs').innerHTML=tabs.map(([k,n])=>`<button role="tab" data-act="tab" data-id="${k}" aria-selected="${ui.tab===k}">${n}</button>`).join('');
+  const p=simulate(s);
+  $('#fc').innerHTML=`${label(Math.min(s.m,MONTHS-1))} 예상 손익<b class="${cls(p.net)}">${signed(p.net)}</b>`;
+  $('#nextBtn').disabled=!!s.over;
+}
+
+/* 노선 하나의 시장: 내 수요 ÷ 내 점유율 = 시장 전체 수요 */
+function marketOf(r,rs){
+  const season=SEASON[s.m%12], repF=.6+.8*s.rep/100, boost=demBoost(s);
+  const dm=(rs.dem==null?1:rs.dem)*(s.econ==null?1:s.econ), seasonR=1+(season-1)*(r.amp==null?1:r.amp);
+  const shock=r.intl?s.intlShock:1, ci=compInfo(s,r,rs,repF);
+  const demand=r.base*seasonR*repF*shock*boost*dm*Math.pow(rs.fare,-1.7)*ci.h;
+  return {ci,demand,total:demand/ci.share};
+}
+function compHtml(r,rs,row){
+  const M=marketOf(r,rs), ci=M.ci, total=Math.round(M.total).toLocaleString();
+  const open=!!rs.open, myPax=(open&&row)?row.pax:0;
+  let mine;
+  if(!open) mine=ci.share;
+  else if(!ci.n) mine=myPax>0?1:0;
+  else{const others=M.total*(1-ci.share); mine=(myPax+others)>0?myPax/(myPax+others):0}
+  const pct=Math.round(mine*100);
+  const chips=ci.list.map(({x,c})=>`<button class="chip" data-act="rival" data-id="${x.k}" style="--c:var(--ai${x.k})" aria-label="${AI_DEF[x.k].name} 정보 보기">${AI_DEF[x.k].name} · ${n1(refFare(r)*c.fare)}만원 (${c.fare.toFixed(2)}x) <span class="i" aria-hidden="true">i</span></button>`).join('');
+  const segs=`<i style="width:${(mine*100).toFixed(1)}%;background:var(--accent)"></i>`
+    +ci.list.map(it=>`<i style="width:${((1-mine)*(ci.sum?it.a/ci.sum:0)*100).toFixed(1)}%;background:var(--ai${it.x.k})"></i>`).join('');
+  const label=!open?'진출 시 예상 점유율 (M/S)':'내 점유율 (M/S)';
+  const none=!ci.n?`<p class="dim" style="font-size:12.5px;margin-top:6px">경쟁 항공사가 없어요.</p>`:'';
+  const idle=(open&&row&&row.seats===0)?`<p class="dim" style="font-size:12.5px;margin-top:6px">항공기를 배정하면 점유율이 생겨요.</p>`:'';
+  return `<div class="comp">${chips?`<div class="chips">${chips}</div>`:''}
+    <div class="ms-row"><span class="mine">${label} ${pct}%</span><span class="tot">시장 전체 월 ${total}명</span></div>
+    <div class="msbar" role="img" aria-label="${label} ${pct}%">${segs}</div>${none}${idle}</div>`;
+}
+function rivalCard(){
+  const SH=shares(s);
+  const me={name:myName(),c:'var(--accent)',routes:ROUTES.filter(r=>s.routes[r.id].open).length,rep:s.rep,nw:netWorth(s),me:true,sh:SH.me};
+  const rows=[me,...(s.ai||[]).map(x=>({k:x.k,name:AI_DEF[x.k].name,sty:AI_DEF[x.k].style,c:`var(--ai${x.k})`,routes:Object.keys(x.routes).length,rep:x.rep,nw:x.nw,sh:SH[x.k],dis:isDistress(x)}))].sort((a,b)=>b.nw-a.nw);
+  return `<section class="card"><h2>항공사 순위</h2><div class="rank">${rows.map((r,i)=>`<div class="rk${r.me?' me':''}" style="--c:${r.c}"><span class="mono">${i+1}</span><span>${r.k!=null?`<button class="lnk" data-act="rival" data-id="${r.k}"><i class="dot"></i>${r.name}</button>`:`<button class="lnk" data-act="rival" data-id="me"><i class="dot"></i>${r.name}</button>`}<span class="sub">${r.sty?r.sty+' · ':''}${r.routes}노선 · 평판 ${Math.round(r.rep)} · 점유율 ${Math.round(r.sh*100)}%${r.dis?' <span class="tag bad">경영위기</span>':''}${(!r.me&&r.sh<=MA_LIMIT)?' <span class="tag">인수 가능</span>':''}</span></span><b class="mono">${money(r.nw)}</b></div>`).join('')}</div><p class="hint dim" style="font-size:12.5px;margin-top:6px">경쟁사 순자산은 추정치예요. 이름을 누르면 상세 정보가 열려요. 점유율이 10% 이하인 경쟁사는 인수할 수 있어요. 경쟁사는 새로 생기거나 폐업하기도 해요.</p></section>`;
+}
+function todoCard(p){
+  const items=[];
+  const add=(t,go,label,act)=>items.push({t,go,label:label||'이동',act});
+  if(s.cash<0) add(`현금이 ${money(s.cash)}예요. 대출을 받거나 비용을 줄이세요.`,'money:debt','대출');
+  const idle=s.fleet.filter(a=>!a.route).length;
+  if(idle>0) add(`놀고 있는 항공기 ${idle}대가 있어요. 노선에 배정하면 수입이 생겨요.`,'routes','노선');
+  const noPlane=p.rows.filter(r=>!r.n).length;
+  if(noPlane>0) add(`항공기가 없는 노선 ${noPlane}개가 있어요.`,'routes','노선');
+  const lossR=p.rows.filter(r=>r.n&&r.profit<0).length;
+  if(lossR>0) add(`적자 노선 ${lossR}개예요. 운임을 조정하거나 항공기를 옮겨 보세요.`,'money:rt','손익');
+  const fresh=ROUTES.filter(r=>{const q=s.routes[r.id]; return q.avail&&!q.open&&q.newAt!=null&&s.m-q.newAt<=2}).length;
+  if(fresh>0&&!isDistress(s)) add(`새로 열린 노선 ${fresh}개를 아직 개설하지 않았어요.`,'routes','노선');
+  const low=s.fleet.filter(a=>!a.mx&&cond(a)>=MX_LIMIT&&cond(a)<80).length;
+  if(low>0) add(`정비 상태가 80% 아래인 기체 ${low}대가 곧 70% 아래로 내려갈 수 있어요.`,'mgmt','관리');
+  const SH=shares(s), acq=(s.ai||[]).filter(x=>SH[x.k]<=MA_LIMIT);
+  if(acq.length) add(`점유율 10% 이하라 인수할 수 있는 경쟁사가 ${acq.length}곳 있어요.`,String(acq[0].k),'보기','rival');
+  if(s.loan>0&&s.cash>s.loan+50) add(`현금 여유가 있어요. 대출 ${n1(s.loan)}억을 갚으면 이자를 아낄 수 있어요.`,'money:debt','대출');
+  if(s.fuel<0.9&&!(s.hedge&&s.hedge.left>0)) add(`유가 지수가 ${Math.round(s.fuel*100)}로 낮아요. 지금 헤지를 걸면 유리할 수 있어요.`,'money:debt','헤지');
+  return `<section class="card"><h2>오늘의 할 일</h2>${items.length?items.map(i=>`<div class="todo"><span>${i.t}</span><button class="btn ghost sm" style="width:auto;flex:0 0 auto" data-act="${i.act||'goto'}" data-id="${i.go}">${i.label}</button></div>`).join(''):'<p class="help">지금 바로 처리할 일은 없어요. 다음 달로 넘겨도 좋아요.</p>'}</section>`;
+}
+function missionProg(mi){
+  let val=missionValue(s,mi), pct;
+  if(mi.type==='debt') pct=mi.loan0>0?(1-s.loan/mi.loan0)*100:0;
+  else pct=mi.target>0?val/mi.target*100:0;
+  const fresh=mi.type==='lf'||mi.type==='profit'?missionFresh(s,mi):true;
+  let txt;
+  if(mi.type==='debt') txt=`남은 대출 ${n1(s.loan)}억`;
+  else if(!fresh) txt='다음 결산부터 집계돼요';
+  else if(mi.type==='lf') txt=`지난달 ${Math.round(val)}% / ${mi.target}%`;
+  else if(mi.type==='profit') txt=`지난달 ${n1(val)}억 / ${mi.target}억`;
+  else if(mi.type==='rep'||mi.type==='maint') txt=`${Math.round(val)} / ${mi.target}`;
+  else txt=`${val} / ${mi.target}`;
+  return {pct:clamp(pct,0,100),txt};
+}
+function missionRow(mi,full){
+  const pr=missionProg(mi), left=Math.max(0,mi.deadline-s.m+1);
+  return `<div class="mis"><div class="rt-head" style="margin-bottom:4px"><div><b>${missionText(mi)}</b><p class="mono dim" style="font-size:12.5px;margin:2px 0 0">${pr.txt}</p></div><span class="tag">${left}개월 남음</span></div>
+    <div class="cb" role="img" aria-label="진행 ${Math.round(pr.pct)}%" style="margin:6px 0 4px"><i class="ok" style="width:${pr.pct}%;background:var(--accent)"></i></div>
+    <p class="dim" style="font-size:12.5px">보상 ${mi.cash}억 · 평판 +${mi.rep}</p></div>`;
+}
+function homeNow(){
+  const p=simulate(s), r=s.report, parts=[];
+  if(s.m===0) parts.push(`<section class="card help"><h2>게임 방법</h2>48개월 동안 항공사를 키워 순자산을 최대한 늘리세요.<ol><li>노선 탭에서 항공기를 배정하고 운임을 정해요.</li><li>돈이 모이면 항공기를 사고 새 노선을 열어요.</li><li>아래 '다음 달로'를 누르면 한 달이 지나가요.</li></ol><p style="margin-top:8px">이번 판의 경쟁 항공사는 <b>${s.ai.length}곳</b>이에요.</p></section>`);
+  if(isDistress(s)) parts.push(`<div class="alert"><b>경영위기기업으로 지정됐어요</b>평판이 매달 3점 깎이고, 대출 이자가 월 1.0%로 올라요. 신규 노선을 열 수 없고, 임대 보증금이 4개월분으로 늘어요. 현금이 0 이상, 순자산이 ${DIST_NW}억 이상, 지난달 적자가 순자산의 절반 미만인 상태가 2개월 이어지면 해제돼요.</div>`);
+  if(s.cash<0) parts.push(`<div class="alert">현금이 부족해요. 재무 탭에서 대출을 받거나 비용을 줄여야 해요. 현금이 −20억 아래로 내려가면 파산해요.</div>`);
+  const badN=s.fleet.filter(a=>a.route&&!a.mx&&cond(a)<MX_LIMIT).length;
+  if(badN>0) parts.push(`<div class="alert"><b>정비 상태 ${MX_LIMIT}% 미만 운항 기체 ${badN}대</b>이대로 다음 달을 넘기면 평판이 ${n1(repPenalty(s))}점 내려가요. 관리 탭에서 정비를 예약하세요.</div>`);
+  if(s.events.length) parts.push(`<div class="news">${s.events.map(e=>`<b>${e.t}</b>${e.d}`).join('')}</div>`);
+  parts.push(todoCard(p));
+  const ms=(s.missions||[]);
+  parts.push(`<section class="card"><h2>진행 중인 미션 <span class="dim" style="font-weight:400;font-size:13px">${s.missionsDone?`· 달성 ${s.missionsDone}개`:''}</span></h2>${ms.length?ms.map(m=>missionRow(m)).join('<hr style="border:0;border-top:1px solid var(--line);margin:10px 0">'):'<p class="help">진행 중인 미션이 없어요.</p>'}</section>`);
+  parts.push(`<section class="board"><h2><span>지난달 결산</span><span>${r?r.label:'—'}</span></h2>${r?`
+    <div class="brow"><span>운임 수입</span><span>${money(r.rev)}</span></div>
+    <div class="brow"><span>연료·공항 사용료</span><span>−${n1(r.varC)}억</span></div>
+    <div class="brow"><span>정비</span><span>−${n1(r.maint)}억</span></div>
+    <div class="brow"><span>승무원·서비스</span><span>−${n1(r.crew)}억</span></div>
+    ${r.lease?`<div class="brow"><span>항공기 임대료</span><span>−${n1(r.lease)}억</span></div>`:''}
+    <div class="brow"><span>본사 운영·이자·마케팅·마일리지</span><span>−${n1(r.overhead+r.interest+r.mkt+(r.loy||0))}억</span></div>
+    <div class="brow"><span>탑승객 · 탑승률</span><span>${Math.round(r.pax).toLocaleString()}명 · ${Math.round(r.lf*100)}%</span></div>
+    <div class="brow total"><span>순이익</span><span>${signed(r.net)}</span></div>`:`<p class="empty">아직 결산이 없어요. 첫 달을 보내 보세요.</p>`}</section>`);
+  parts.push(rivalCard());
+  return parts.join('');
+}
+const cst=v=>v>0.049?'−'+n1(v)+'억':'0.0억';
+function homePolicy(){
+  const wl=wageLv(s), ll=loyLv(s), p=simulate(s);
+  const crewBase=p.crew/WAGE_MUL[wl], wageDelta=crewBase*(WAGE_MUL[wl]-1);
+  const policyCost=MKT_COST[s.mkt]+LOY_COST[ll]+wageDelta;
+  const repShift=[0,-15,0,20][s.svc]+WAGE_REP[wl]+LOY_REP[ll]+MKT_COST[s.mkt]*0.8;
+  return `<section class="board"><h2><span>정책 비용과 효과</span><span>이번 달</span></h2>
+      <div class="brow"><span>마케팅</span><span>${cst(MKT_COST[s.mkt])}</span></div>
+      <div class="brow"><span>마일리지 프로그램</span><span>${cst(LOY_COST[ll])}</span></div>
+      <div class="brow"><span>임금 정책 (승무원 비용 변화)</span><span>${wageDelta>0.049?cst(wageDelta):wageDelta<-0.049?'+'+n1(-wageDelta)+'억':'0.0억'}</span></div>
+      <div class="brow total"><span>정책 비용 합계</span><span>${cst(policyCost)}</span></div>
+      <div class="brow"><span>수요 보정</span><span>${demBoost(s)>=1?'+':''}${Math.round((demBoost(s)-1)*100)}%</span></div>
+      <div class="brow"><span>평판 목표치 보정</span><span>${repShift>=0?'+':'−'}${Math.abs(Math.round(repShift))}</span></div></section>
+    <section class="card"><h2>운영 방침</h2>
+      <div class="field"><span class="lab">서비스 등급</span>
+        <div class="seg" role="group" aria-label="서비스 등급">${[1,2,3].map(v=>`<button data-act="svc" data-id="${v}" aria-pressed="${s.svc===v}">${SVC_NAMES[v]}</button>`).join('')}</div>
+        <span class="hint">승무원 비용이 ${['','10% 줄고 평판이 서서히 내려가요','기준이에요','20% 늘지만 평판이 올라가요'][s.svc]}.</span></div>
+      <div class="field"><span class="lab">월 마케팅 예산</span>
+        <div class="seg" role="group" aria-label="마케팅 예산">${MKT_COST.map((c,i)=>`<button data-act="mkt" data-id="${i}" aria-pressed="${s.mkt===i}">${c===0?'없음':c+'억'}</button>`).join('')}</div>
+        <span class="hint">수요가 ${Math.round((MKT_BOOST[s.mkt]-1)*100)}% 늘어요.</span></div>
+      <div class="field"><span class="lab">임금 정책</span>
+        <div class="seg" role="group" aria-label="임금 정책">${[1,2,3].map(v=>`<button data-act="wage" data-id="${v}" aria-pressed="${wl===v}">${WAGE_NAMES[v]}</button>`).join('')}</div>
+        <span class="hint">${['','승무원 비용 10% 절감, 평판이 서서히 내려가요. 노조 협상이 열리면 추가로 3억과 평판 3점을 잃어요.','기준이에요.','승무원 비용이 15% 늘지만 평판이 올라가고, 노조 협상이 열리지 않아요.'][wl]}</span></div>
+      <div class="field"><span class="lab">마일리지 프로그램</span>
+        <div class="seg" role="group" aria-label="마일리지 프로그램">${LOY_NAMES.map((n,i)=>`<button data-act="loy" data-id="${i}" aria-pressed="${ll===i}">${n}${LOY_COST[i]?` ${LOY_COST[i]}억`:''}</button>`).join('')}</div>
+        <span class="hint">${['운영하지 않아요.','월 2억을 들여 수요가 6% 늘고 평판이 오르기 쉬워요.','월 4억을 들여 수요가 12% 늘고 평판이 더 잘 올라요.'][ll]} 항공기 좌석이 꽉 차 있으면 늘어난 수요를 다 받지 못해요.</span></div>
+    </section>`;
+}
+function homeMission(){
+  const ms=s.missions||[];
+  return `<section class="card"><h2>미션</h2><p class="help" style="margin-bottom:10px">최대 3개가 동시에 진행돼요. 기한 안에 달성하면 현금과 평판을 받고, 놓치면 새 미션으로 바뀌어요. 달성한 미션: <b>${s.missionsDone||0}개</b></p>
+    ${ms.length?ms.map(m=>missionRow(m,true)).join('<hr style="border:0;border-top:1px solid var(--line);margin:10px 0">'):'<p class="help">지금 가능한 미션이 없어요. 다음 달에 새로 나와요.</p>'}</section>`;
+}
+function homeMarket(){
+  const p=simulate(s), econ=s.econ==null?1:s.econ;
+  const open=ROUTES.filter(r=>s.routes[r.id].open);
+  let tot=0; open.forEach(r=>{tot+=marketOf(r,s.routes[r.id]).total});
+  const myShare=tot>0?p.paxTot/tot*100:0;
+  const cm=s.m%12, nm=(s.m+1)%12;
+  const mx=Math.max(...SEASON), mn=Math.min(...SEASON);
+  const cal=`<div class="cal">${SEASON.map((v,i)=>`<div class="calc${i===cm?' now':i===nm?' nxt':''}" title="${i+1}월 ${v.toFixed(2)}"><i style="height:${(18+(v-mn)/(mx-mn)*82).toFixed(0)}%"></i></div>`).join('')}</div>
+    <div class="calx">${SEASON.map((v,i)=>`<span class="${i===cm?'now':''}">${i+1}</span>`).join('')}</div>`;
+  const mv=open.map(r=>{const rs=s.routes[r.id],d=rs.dem==null?1:rs.dem,pv=rs.prev==null?d:rs.prev;return {r,ch:d/pv-1,d}}).filter(x=>Math.abs(x.ch)>=0.01).sort((x,y)=>Math.abs(y.ch)-Math.abs(x.ch)).slice(0,6);
+  const log=(s.log||[]).slice(0,12);
+  return `<section class="card"><h2>시장 상황</h2><div class="metrics">
+      <div class="metric"><small>유가 지수 (평균 100)</small><b class="${s.fuel>1.1?'neg':s.fuel<0.9?'pos':''}">${Math.round(s.fuel*100)}</b></div>
+      <div class="metric"><small>경기 지수</small><b class="${econ>1.03?'pos':econ<0.97?'neg':''}">${Math.round(econ*100)}</b></div>
+      <div class="metric"><small>국제선 수요</small><b class="${s.intlShock>1.03?'pos':s.intlShock<0.97?'neg':''}">${Math.round(s.intlShock*100)}%</b></div>
+      <div class="metric"><small>이번 달 성수기 계수</small><b>${SEASON[cm].toFixed(2)}</b></div>
+      <div class="metric"><small>내 노선 시장 규모(월)</small><b>${open.length?Math.round(tot).toLocaleString()+'명':'—'}</b></div>
+      <div class="metric"><small>내 탑승객 점유(추정)</small><b>${open.length?n1(myShare)+'%':'—'}</b></div></div></section>
+    <section class="card"><h2>성수기 달력</h2>${cal}
+      <p class="dim" style="font-size:12.5px;margin-top:8px">진한 막대가 이번 달(${cm+1}월), 연한 막대가 다음 달이에요. 휴양지 노선은 이 폭이 크게, 출장 도시는 작게 반영돼요. 다음 달 계수는 ${SEASON[nm].toFixed(2)}예요.</p></section>
+    <section class="card"><h2>수요가 바뀐 노선</h2>${mv.length?mv.map(m=>`<div class="rrow num"><span>${AIRPORTS[m.r.from]}→${m.r.to}</span><span class="mono ${m.ch>0?'pos':'neg'}">${m.ch>0?'▲':'▼'} ${Math.round(Math.abs(m.ch)*100)}%</span><span class="mono dim">수요 ${Math.round(m.d*100)}</span><span></span></div>`).join(''):'<p class="help">운항 중인 노선의 수요가 크게 바뀌지 않았어요.</p>'}</section>
+    <section class="card"><h2>소식 기록</h2>${log.length?log.map(e=>`<div class="logrow"><span class="mono dim">${e.label}</span><span><b>${e.t}</b><span class="dim"> ${e.d}</span></span></div>`).join(''):'<p class="help">아직 소식이 없어요. 달이 지나면 쌓여요.</p>'}</section>`;
+}
+function viewHome(){
+  const tabs=[['now','현황'],['policy','방침'],['mission','미션'],['market','시장·소식']];
+  const nav=`<div class="seg" role="group" aria-label="경영 메뉴">${tabs.map(([k,n])=>`<button data-act="hm" data-id="${k}" aria-pressed="${ui.home===k}">${n}</button>`).join('')}</div>`;
+  return nav+({now:homeNow,policy:homePolicy,mission:homeMission,market:homeMarket}[ui.home]||homeNow)();
+}
+function routeCard(r,sim){
+  const rs=s.routes[r.id], ref=refFare(r);
+  const head=`<div class="rt-head"><div><h3>${r.to}</h3><p class="mono dim">${r.code} · ${r.dist.toLocaleString()}km · 기준 운임 ${n1(ref)}만원</p></div><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${(rs.newAt!=null&&s.m-rs.newAt<=2)?'<span class="tag new">신규</span>':''}<span class="tag">${r.intl?'국제선':'국내선'}</span></span></div>`;
+  if(!rs.open) return `<article class="card">${head}<p class="help" style="margin-bottom:10px">기준 수요 월 ${r.base.toLocaleString()}명 · 필요 항속거리 ${r.dist.toLocaleString()}km 이상</p>${compHtml(r,rs)}${isDistress(s)?'<button class="btn ghost" disabled>경영위기 지정 중에는 열 수 없어요</button>':`<button class="btn ghost" data-act="open" data-id="${r.id}">노선 개설 · ${r.open}억</button>`}</article>`;
+  const row=sim.rows.find(x=>x.r.id===r.id);
+  const ecn=s.econ==null?1:s.econ, dNow=row.trend, dPrev=(rs.prev==null?(rs.dem==null?1:rs.dem):rs.prev)*ecn;
+  const up=dNow>dPrev+0.004, dn=dNow<dPrev-0.004;
+  const steps=Object.keys(AC).map(t=>{
+    const asg=s.fleet.filter(a=>a.route===r.id&&a.t===t).length;
+    const idle=s.fleet.filter(a=>!a.route&&a.t===t).length;
+    const can=flights(t,r)>0;
+    return `<div class="step"><span>${AC[t].short}</span>
+      <div class="stepper"><button data-act="rem" data-id="${r.id}" data-t="${t}" aria-label="${AC[t].short} 빼기" ${asg?'':'disabled'}>−</button><output>${asg}</output><button data-act="add" data-id="${r.id}" data-t="${t}" aria-label="${AC[t].short} 배정" ${(!can||!idle)?'disabled':''}>+</button></div>
+      <small>${can?`대기 ${idle}대`:'항속거리 부족'}</small></div>`}).join('');
+  return `<article class="card">${head}
+    <div class="field"><label for="fare-${r.id}">운임 <span class="mono fare-val" id="fv-${r.id}">${n1(ref*rs.fare)}만원 (기준의 ${Math.round(rs.fare*100)}%)</span></label>
+      <input type="range" id="fare-${r.id}" data-fare="${r.id}" min="0.7" max="1.5" step="0.05" value="${rs.fare}">
+      <span class="hint">낮추면 손님이 늘고, 높이면 마진이 커져요.</span></div>
+    <div class="metrics">
+      <div class="metric"><small>월 공급 좌석</small><b>${Math.round(row.seats).toLocaleString()}</b></div>
+      <div class="metric"><small>예상 수요</small><b>${Math.round(row.demand).toLocaleString()}</b></div>
+      <div class="metric"><small>탑승률</small><b>${row.seats?Math.round(row.lf*100)+'%':'—'}</b></div>
+      <div class="metric"><small>월 손익(추정)</small><b class="${cls(row.profit)}">${row.n?signed(row.profit):'—'}</b></div>
+      <div class="metric"><small>수요 추세 (평소 100)</small><b class="${up?'pos':dn?'neg':''}">${up?'▲':dn?'▼':'–'} ${Math.round(dNow*100)}</b></div>
+      <div class="metric"><small>예상 운임 수입</small><b>${row.n?money(row.rev):'—'}</b></div>
+    </div>
+    ${compHtml(r,rs,row)}<div class="steps">${steps}</div></article>`;
+}
+function viewRoutes(){
+  const sim=simulate(s);
+  const inAp=ROUTES.filter(r=>r.from===ui.ap&&isAvail(s,r.id));
+  const soon=ROUTES.filter(r=>r.from===ui.ap&&!isAvail(s,r.id)).length;
+  const openN=inAp.filter(r=>s.routes[r.id].open).length;
+  const rows=sim.rows.filter(x=>x.r.from===ui.ap);
+  const planes=rows.reduce((x,y)=>x+y.n,0), prof=rows.reduce((x,y)=>x+y.profit,0), pax=rows.reduce((x,y)=>x+y.pax,0);
+  const F=[['all','전체'],['open','운항중'],['new','미개설']];
+  const D=[['all','전 구간'],['near','근거리'],['mid','중거리'],['far','장거리']];
+  const test={all:()=>true,open:r=>s.routes[r.id].open,new:r=>!s.routes[r.id].open}[ui.rf]||(()=>true);
+  const dt={all:()=>true,near:r=>r.dist<3500,mid:r=>r.dist>=3500&&r.dist<7500,far:r=>r.dist>=7500}[ui.df]||(()=>true);
+  const isNew=r=>{const n=s.routes[r.id].newAt; return n!=null&&s.m-n<=2};
+  const list=inAp.filter(r=>test(r)&&dt(r)).sort((a,b)=>isNew(b)-isNew(a));
+  const apBtns=Object.keys(AIRPORTS).map(k=>{
+    const n=ROUTES.filter(r=>r.from===k&&s.routes[r.id].open).length;
+    return `<button data-act="ap" data-id="${k}" aria-pressed="${ui.ap===k}">${AIRPORTS[k]}<span class="ct">${n}</span></button>`}).join('');
+  return `<div class="seg" role="group" aria-label="공항 선택">${apBtns}</div>
+    <section class="board"><h2><span>${AIRPORTS[ui.ap]} 공항 · ${ui.ap}</span><span>개설 ${openN}/${inAp.length}</span></h2>
+      ${soon?`<div class="brow"><span>앞으로 열릴 노선</span><span>${soon}개</span></div>`:''}
+      <div class="brow"><span>배정된 항공기</span><span>${planes}대</span></div>
+      <div class="brow"><span>월 탑승객(예상)</span><span>${Math.round(pax).toLocaleString()}명</span></div>
+      <div class="brow total"><span>노선 손익(추정)</span><span>${signed(prof)}</span></div></section>
+    <div class="seg" role="group" aria-label="노선 상태">${F.map(([k,n])=>`<button data-act="rf" data-id="${k}" aria-pressed="${ui.rf===k}">${n}</button>`).join('')}</div>`
+    +`<div class="seg" role="group" aria-label="거리 구분">${D.map(([k,n])=>`<button data-act="df" data-id="${k}" aria-pressed="${ui.df===k}">${n}</button>`).join('')}</div>`
+    +(list.length?list.map(r=>routeCard(r,sim)).join(''):`<p class="help">해당하는 노선이 없어요.</p>`);
+}
+
+function mgOpen(t){
+  if(ui.mgOpen&&ui.mgOpen[t]!=null) return ui.mgOpen[t];
+  const list=s.fleet.filter(a=>a.t===t);
+  return list.length<=6||list.some(a=>cond(a)<MX_LIMIT&&!a.mx); /* 기본: 적은 기종이나 정비가 급한 기종은 펼쳐 둬요 */
+}
+function viewMgmt(){
+  if(!s.fleet.length) return `<p class="help">보유한 항공기가 없어요. 도입 탭에서 구매하거나 임대하세요.</p>`;
+  const fl=[...s.fleet].sort((x,y)=>cond(x)-cond(y)||x.id-y.id);
+  const avg=fl.reduce((x,a)=>x+cond(a),0)/fl.length;
+  const bad=fl.filter(a=>a.route&&!a.mx&&cond(a)<MX_LIMIT).length;
+  const pen=repPenalty(s);
+  const need=fl.filter(a=>cond(a)<MX_LIMIT&&!a.mx);
+  const allCost=need.reduce((x,a)=>x+mxCost(a),0);
+  const rname=id=>{const r=ROUTES.find(x=>x.id===id);return r?`${AIRPORTS[r.from]}→${r.to}`:'대기'};
+  const board=`<section class="board"><h2><span>정비 현황</span><span>기준 ${MX_LIMIT}%</span></h2>
+    <div class="brow"><span>평균 정비 상태</span><span>${Math.round(avg)}%</span></div>
+    <div class="brow"><span>${MX_LIMIT}% 미만 운항 기체</span><span>${bad}대</span></div>
+    <div class="brow total"><span>다음 달 평판 영향</span><span>${pen>0?'−'+n1(pen)+'점':'없음'}</span></div></section>`;
+  const bulk=`<section class="card"><button class="btn" data-act="mxall" ${need.length?'':'disabled'}>${need.length?`${MX_LIMIT}% 미만 ${need.length}대 일괄 정비 · ${n1(allCost)}억`:`${MX_LIMIT}% 미만 기체 없음`}</button>
+    <p class="help" style="margin-top:8px">운항하는 기체는 매달 정비 상태가 4%p 안팎으로 떨어지고, 낡을수록 더 빨리 떨어져요. 정비를 예약한 기체는 그 달 운항이 절반으로 줄고 다음 달에 100%로 돌아와요. 대기 중인 기체는 거의 닳지 않아요.</p></section>`;
+  const types=Object.keys(AC).filter(t=>s.fleet.some(a=>a.t===t));
+  const ctl=`<div class="seg" role="group" aria-label="기종 펼치기"><button data-act="mgAll" data-id="open" aria-pressed="false">모두 펼치기</button><button data-act="mgAll" data-id="close" aria-pressed="false">모두 접기</button></div>`;
+  const groups=types.map(t=>{
+    const T=AC[t], list=s.fleet.filter(a=>a.t===t).sort((x,y)=>cond(x)-cond(y)||x.id-y.id);
+    const run=list.filter(a=>a.route).length, ls=list.filter(a=>a.lease).length, booked=list.filter(a=>a.mx).length;
+    const avgC=list.reduce((x,a)=>x+cond(a),0)/list.length, gk=condCls(avgC);
+    const badL=list.filter(a=>cond(a)<MX_LIMIT&&!a.mx), allL=list.filter(a=>cond(a)<99.5&&!a.mx);
+    const badCost=badL.reduce((x,a)=>x+mxCost(a),0), allCost=allL.reduce((x,a)=>x+mxCost(a),0);
+    const open=mgOpen(t);
+    const head=`<button class="grp-head" data-act="mgToggle" data-id="${t}" aria-expanded="${open}">
+      <span style="min-width:0"><h3>${acName(t)}</h3><span class="mono dim" style="font-size:12.5px">${list.length}대${ls?`(임대 ${ls})`:''} · 운항 ${run} · 대기 ${list.length-run}${booked?` · 정비 예약 ${booked}`:''}${badL.length?` · <span class="cond-bad">70% 미만 ${badL.length}대</span>`:''}</span></span>
+      <span class="grp-r"><b class="mono cond-${gk}">${Math.round(avgC)}%</b><span aria-hidden="true">${open?'▾':'▸'}</span></span></button>
+      <div class="cb" role="img" aria-label="평균 정비 상태 ${Math.round(avgC)}%"><i class="${gk}" style="width:${avgC}%"></i></div>`;
+    const bulkG=`<div class="row2"><button class="btn sm" data-act="mxGrpBad" data-id="${t}" ${badL.length?'':'disabled'}>${badL.length?`${MX_LIMIT}% 미만 ${badL.length}대 · ${n1(badCost)}억`:`${MX_LIMIT}% 미만 없음`}</button>
+      <button class="btn ghost sm" data-act="mxGrpAll" data-id="${t}" ${allL.length?'':'disabled'}>${allL.length?`전체 ${allL.length}대 정비 · ${n1(allCost)}억`:'정비 필요 없음'}</button></div>
+      ${booked?`<button class="btn ghost sm" style="margin-top:8px" data-act="mxGrpCancel" data-id="${t}">정비 예약 ${booked}대 모두 취소</button>`:''}`;
+    const rows=open?`<div class="prows">${list.map(a=>{
+      const c=cond(a), k=condCls(c), cost=mxCost(a);
+      const state=a.mx?'정비 예약됨':a.route?`${rname(a.route)} 운항`:'대기';
+      return `<div class="prow"><div><b>#${a.id}</b>${a.lease?' <span class="tag">임대</span>':''}<p class="mono dim" style="font-size:12.5px;margin:2px 0 0">${state} · 기령 ${a.age}개월</p></div><b class="mono cond-${k}">${Math.round(c)}%</b>
+        <div class="cb" role="img" aria-label="정비 상태 ${Math.round(c)}%"><i class="${k}" style="width:${c}%"></i></div>
+        <button class="btn ghost sm" data-act="mx" data-id="${a.id}" ${(!a.mx&&c>=99.5)?'disabled':''}>${a.mx?'정비 예약 취소':c>=99.5?'정비 불필요':`정비 예약 · ${n1(cost)}억`}</button></div>`}).join('')}</div>`:'';
+    return `<article class="card">${head}${bulkG}${rows}</article>`;
+  }).join('');
+  const cards=ctl+groups;
+  return board+bulk+cards;
+}
+function viewFleet(){
+  const q=ui.qty;
+  const head=`<section class="card"><div class="field"><span class="lab">한 번에 거래할 대수</span>
+    <div class="seg" role="group" aria-label="거래 대수">${[1,3,5].map(n=>`<button data-act="qty" data-id="${n}" aria-pressed="${q===n}">${n}대</button>`).join('')}</div>
+    <span class="hint">임대는 월 임대료(기체 가격의 1.3%)를 내고, 보증금 ${isDistress(s)?'4개월분(경영위기 지정으로 2배)':'2개월분'}은 반납하면 돌려받아요. 임대 기체는 순자산에 보증금만 잡혀요.</span></div></section>`;
+  const cards=Object.keys(AC).map(t=>{
+    const a=AC[t], owned=s.fleet.filter(x=>x.t===t), run=owned.filter(x=>x.route).length, idle=owned.length-run;
+    const ls=owned.filter(x=>x.lease).length;
+    const val=owned.filter(x=>!x.lease).reduce((x,y)=>x+book(y),0);
+    const fee=a.price*LEASE;
+    const sellList=owned.filter(x=>!x.route&&!x.lease).sort((x,y)=>y.age-x.age).slice(0,q);
+    const retList=owned.filter(x=>!x.route&&x.lease).slice(0,q);
+    const sellV=sellList.reduce((x,y)=>x+book(y)*0.9,0);
+    return `<article class="card"><h3>${acName(t)}</h3>
+      <div class="spec"><span>좌석 <b>${a.seats}</b></span><span>항속거리 <b>${a.range.toLocaleString()}km</b></span><span>정비비 <b>${a.maint}억/월</b></span><span>승무원 <b>${a.crew}억/월</b></span></div>
+      <p class="mono" style="margin-bottom:12px">보유 ${owned.length}대(임대 ${ls}) · 운항 ${run} · 대기 ${idle}${val?` · 장부가 ${money(val)}`:''}</p>
+      <div class="row2"><button class="btn" data-act="buy" data-t="${t}">${q}대 구매 ${a.price*q}억</button>
+      <button class="btn ghost" data-act="lease" data-t="${t}">${q}대 임대 월 ${n1(fee*q)}억</button></div>
+      <div class="row2" style="margin-top:8px"><button class="btn ghost" data-act="sell" data-t="${t}" ${sellList.length?'':'disabled'}>${sellList.length?`${sellList.length}대 매각 ${n1(sellV)}억`:'매각할 기체 없음'}</button>
+      <button class="btn ghost" data-act="return" data-t="${t}" ${retList.length?'':'disabled'}>${retList.length?`${retList.length}대 반납`:'반납할 기체 없음'}</button></div></article>`}).join('');
+  return head+cards+`<p class="help">구매한 항공기는 매달 0.7%씩 가치가 떨어지고 정비비가 늘어요. 매각은 장부가의 90%로 받아요. 노선에 배정된 기체는 먼저 빼야 매각·반납할 수 있어요.</p>`;
+}
+
+function chart(){
+  const h=s.hist, W=320, H=140, L=34, R=10, T=10, B=22;
+  const mn=Math.min(...h), mx=Math.max(...h), span=Math.max(1,mx-mn);
+  const X=i=>L+(W-L-R)*i/MONTHS, Y=v=>T+(H-T-B)*(1-(v-mn)/span);
+  const pts=h.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+  const last=h.length-1;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="월별 순자산 추이">
+    <line class="g" x1="${L}" x2="${W-R}" y1="${Y(mx)}" y2="${Y(mx)}"/><line class="g" x1="${L}" x2="${W-R}" y1="${Y(mn)}" y2="${Y(mn)}"/>
+    <text x="${L-4}" y="${Y(mx)+3}" text-anchor="end">${Math.round(mx)}</text><text x="${L-4}" y="${Y(mn)+3}" text-anchor="end">${Math.round(mn)}</text>
+    <text x="${L}" y="${H-6}">시작</text><text x="${W-R}" y="${H-6}" text-anchor="end">${MONTHS}개월</text>
+    <polyline class="l" points="${pts}"/><circle class="d" cx="${X(last)}" cy="${Y(h[last])}" r="3.5"/></svg>`;
+}
+function barChart(vals){
+  if(vals.length<2) return `<p class="help">두 달이 지나면 월별 손익 그래프가 나와요.</p>`;
+  const W=320,H=140,L=34,R=10,T=10,B=22, N=Math.max(vals.length,12);
+  const mx=Math.max(0.5,...vals), mn=Math.min(-0.5,...vals), span=mx-mn;
+  const Y=v=>T+(H-T-B)*(1-(v-mn)/span), X=i=>L+(W-L-R)*(i+0.5)/N, bw=Math.max(3,(W-L-R)/N*0.66);
+  const y0=Y(0);
+  const bars=vals.map((v,i)=>{const y=Y(v); return `<rect x="${(X(i)-bw/2).toFixed(1)}" y="${Math.min(y,y0).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,Math.abs(y-y0)).toFixed(1)}" style="fill:${v>=0?'var(--good)':'var(--bad)'}"/>`}).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="월별 순이익">
+    <line class="g" x1="${L}" x2="${W-R}" y1="${Y(mx)}" y2="${Y(mx)}"/><line class="g" x1="${L}" x2="${W-R}" y1="${y0}" y2="${y0}" style="stroke:var(--muted)"/><line class="g" x1="${L}" x2="${W-R}" y1="${Y(mn)}" y2="${Y(mn)}"/>
+    <text x="${L-4}" y="${Y(mx)+3}" text-anchor="end">${Math.round(mx)}</text><text x="${L-4}" y="${y0+3}" text-anchor="end">0</text><text x="${L-4}" y="${Y(mn)+3}" text-anchor="end">${Math.round(mn)}</text>
+    <text x="${L}" y="${H-6}">시작</text><text x="${W-R}" y="${H-6}" text-anchor="end">${MONTHS}개월</text>${bars}</svg>`;
+}
+function finSum(p){
+  const nw=netWorth(s), fleetV=s.fleet.reduce((x,a)=>x+(a.lease?(a.dep||0):book(a)),0), assets=s.cash+fleetV, gr=loanGrade(s);
+  const fixed=p.maint+p.crew+p.lease+p.overhead+p.interest+p.mkt+p.loy;
+  const margin=p.rev>0?p.net/p.rev*100:0;
+  const debtR=assets>0?s.loan/assets*100:0;
+  const perRev=p.paxTot>0?p.rev*10000/p.paxTot:0, perCost=p.paxTot>0?(p.rev-p.net)*10000/p.paxTot:0;
+  const runway=p.net<0?(s.cash>0?`${n1(s.cash/-p.net)}개월`:'소진'):'흑자';
+  const cashW=Math.max(0,s.cash), tot=cashW+fleetV||1;
+  return `<section class="board"><h2><span>재무 요약</span><span>${label(Math.min(s.m,MONTHS-1))}</span></h2>
+      <div class="brow"><span>현금</span><span>${money(s.cash)}</span></div>
+      <div class="brow"><span>항공기 (장부가·보증금)</span><span>${money(fleetV)}</span></div>
+      <div class="brow"><span>총자산</span><span>${money(assets)}</span></div>
+      <div class="brow"><span>부채</span><span>−${n1(s.loan)}억</span></div>
+      <div class="brow total"><span>순자산</span><span>${money(nw)}</span></div></section>
+    <section class="card"><h2>자산 구성</h2>
+      <div class="msbar" role="img" aria-label="현금 ${Math.round(cashW/tot*100)}%, 항공기 ${Math.round(fleetV/tot*100)}%"><i style="width:${(cashW/tot*100).toFixed(1)}%;background:var(--accent)"></i><i style="width:${(fleetV/tot*100).toFixed(1)}%;background:color-mix(in srgb,var(--accent) 35%,var(--line))"></i></div>
+      <div class="legend"><span><i class="dot" style="--c:var(--accent)"></i>현금 ${Math.round(cashW/tot*100)}%</span><span><i class="dot" style="--c:color-mix(in srgb,var(--accent) 35%,var(--line))"></i>항공기 ${Math.round(fleetV/tot*100)}%</span></div></section>
+    <section class="card"><h2>재무 지표 <span class="dim" style="font-weight:400;font-size:13px">(이번 달 예상 기준)</span></h2><div class="metrics">
+      <div class="metric"><small>영업이익률</small><b class="${cls(p.net)}">${p.rev>0?n1(margin)+'%':'—'}</b></div>
+      <div class="metric"><small>부채 / 총자산</small><b>${n1(debtR)}%</b></div>
+      <div class="metric"><small>신용등급</small><b>${isDistress(s)?'D (경영위기)':gr.g} <span class="dim" style="font-weight:400">월 ${n1(loanRate(s)*100)}%</span></b></div>
+      <div class="metric"><small>현금 버틸 기간</small><b class="${p.net<0?'neg':'pos'}">${runway}</b></div>
+      <div class="metric"><small>월 고정성 비용</small><b>${n1(fixed)}억</b></div>
+      <div class="metric"><small>탑승객당 수입 / 비용</small><b>${p.paxTot>0?`${n1(perRev)} / ${n1(perCost)}만원`:'—'}</b></div></div></section>
+    <section class="card"><h2>순자산 추이 <span class="dim" style="font-weight:400;font-size:13px">(억원)</span></h2>${chart()}</section>
+    <section class="card"><h2>새 게임</h2>
+      <p class="help" style="margin-bottom:10px">진행 상황은 이 브라우저에 자동 저장돼요.</p>
+      ${ui.confirmNew?`<div class="row2"><button class="btn warn" data-act="restart">정말 새로 시작</button><button class="btn ghost" data-act="cancelNew">취소</button></div>`:`<button class="btn ghost" data-act="confirmNew">처음부터 다시 시작</button>`}
+      <div class="row2" style="margin-top:8px"><button class="btn ghost" data-act="saveOut">저장 코드 보기</button><button class="btn ghost" data-act="saveIn">저장 코드 불러오기</button></div>
+      ${ui.saveBox?`<div class="field" style="margin-top:10px"><span class="hint">${ui.saveBox==='out'?'아래 코드를 복사해 두면 다른 기기에서 이어 할 수 있어요.':'저장 코드를 붙여넣고 불러오세요. 지금 진행 중인 게임은 사라져요.'}</span>
+        <textarea id="saveText" rows="4" style="width:100%;font-family:var(--font-mono);font-size:12px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px" ${ui.saveBox==='out'?'readonly':''}>${ui.saveBox==='out'?encodeSave(s):''}</textarea>
+        <div class="row2" style="margin-top:8px">${ui.saveBox==='out'?'<button class="btn ghost" data-act="saveCopy">복사</button>':'<button class="btn" data-act="saveLoad">불러오기</button>'}<button class="btn ghost" data-act="saveClose">닫기</button></div></div>`:''}</section>`;
+}
+function finPL(p){
+  const rh=s.rhist||[], last6=rh.slice(-6).reverse();
+  const sign=v=>(v>=0?'+':'−')+n1(Math.abs(v));
+  const hist=last6.length?`<div class="rrow num h"><span>월</span><span>수입</span><span>비용</span><span>순이익</span></div>`+last6.map(r=>`<div class="rrow num"><span>${r.label}</span><span class="mono">${n1(r.rev)}</span><span class="mono">${n1(r.cost)}</span><span class="mono ${cls(r.net)}">${sign(r.net)}</span></div>`).join(''):'<p class="help">아직 지난 달이 없어요.</p>';
+  const R=s.report;
+  const items=[['운임 수입','rev',1],['연료·공항 사용료','varC',-1],['정비','maint',-1],['승무원·서비스','crew',-1],['항공기 임대료','lease',-1],['본사 운영','overhead',-1],['이자','interest',-1],['마케팅','mkt',-1],['마일리지 프로그램','loy',-1]];
+  const stmt=items.filter(([n,k])=>p[k]>0.049||(R&&R[k]>0.049)).map(([n,k,sg])=>{
+    const now=p[k], prev=R?R[k]:null, d=prev==null?null:(now-prev)*sg;
+    return `<div class="rrow num"><span>${n}</span><span class="mono">${sg>0?'':'−'}${n1(now)}</span><span class="mono dim">${prev==null?'—':(sg>0?'':'−')+n1(prev)}</span><span class="mono ${d==null?'':cls(d)}">${d==null?'—':(Math.abs(d)<0.05?'0.0':sign(d))}</span></div>`}).join('');
+  const dNet=R?p.net-R.net:null;
+  return `<section class="card"><h2>월별 순이익 <span class="dim" style="font-weight:400;font-size:13px">(억원)</span></h2>${barChart(rh.map(r=>r.net))}
+      <div class="legend"><span><i class="dot" style="--c:var(--good)"></i>흑자</span><span><i class="dot" style="--c:var(--bad)"></i>적자</span></div></section>
+    <section class="card"><h2>최근 6개월</h2>${hist}</section>
+    <section class="card"><h2>이번 달 예상 손익</h2>
+      <p class="dim" style="font-size:12.5px;margin-bottom:6px">억원 · 변화는 지난달 대비이고, 비용은 줄어야 초록색이에요.</p>
+      <div class="rrow num h"><span>항목</span><span>예상</span><span>지난달</span><span>변화</span></div>${stmt}
+      <div class="rrow num" style="font-weight:700"><span>순이익</span><span class="mono ${cls(p.net)}">${signed(p.net)}</span><span class="mono dim">${R?signed(R.net):'—'}</span><span class="mono ${dNet==null?'':cls(dNet)}">${dNet==null?'—':(Math.abs(dNet)<0.05?'0.0':sign(dNet))}</span></div></section>`;
+}
+function finRoutes(p){
+  const rows=[...p.rows].sort((x,y)=>y.profit-x.profit);
+  if(!rows.length) return `<p class="help">운항 중인 노선이 없어요. 노선 탭에서 노선을 열고 항공기를 배정하세요.</p>`;
+  const one=r=>`<div class="rrow num"><span>${AIRPORTS[r.r.from]}→${r.r.to}${r.n?'':' <span class="tag">기체 없음</span>'}</span><span class="mono dim">${r.n}대</span><span class="mono">${r.seats?Math.round(r.lf*100)+'%':'—'}</span><span class="mono ${cls(r.profit)}">${r.n?signed(r.profit):'—'}</span></div>`;
+  const head=`<div class="rrow num h"><span>노선</span><span>기체</span><span>탑승률</span><span>월 손익</span></div>`;
+  const best=rows.slice(0,5), worst=rows.length>5?rows.slice(-Math.min(5,rows.length-5)).reverse():[];
+  const aps=Object.keys(AIRPORTS).map(k=>{const rs=rows.filter(x=>x.r.from===k); return rs.length?{k,n:rs.length,rev:rs.reduce((a,b)=>a+b.rev,0),pr:rs.reduce((a,b)=>a+b.profit,0)}:null}).filter(Boolean);
+  const loss=rows.filter(r=>r.n&&r.profit<0).length;
+  return `<section class="card"><h2>수익 상위 노선</h2>${head}${best.map(one).join('')}</section>
+    ${worst.length?`<section class="card"><h2>수익 하위 노선</h2><p class="dim" style="font-size:12.5px;margin-bottom:6px">${loss?`적자 노선 ${loss}개예요. 운임을 조정하거나 항공기를 옮겨 보세요.`:'적자 노선은 없어요.'}</p>${head}${worst.map(one).join('')}</section>`:''}
+    <section class="card"><h2>공항별 손익</h2><div class="rrow num h"><span>공항</span><span>노선</span><span>수입</span><span>월 손익</span></div>${aps.map(a=>`<div class="rrow num"><span>${AIRPORTS[a.k]}</span><span class="mono dim">${a.n}개</span><span class="mono">${n1(a.rev)}</span><span class="mono ${cls(a.pr)}">${signed(a.pr)}</span></div>`).join('')}
+      <p class="dim" style="font-size:12.5px;margin-top:8px">노선 손익은 노선에 직접 드는 비용만 반영한 추정치예요. 본사 운영비, 이자, 마케팅은 빠져 있어요.</p></section>`;
+}
+function finDebt(p){
+  const room=300-s.loan, gr=loanGrade(s), amt=ui.loanAmt||50, dis=isDistress(s);
+  const rows=LOAN_GRADES.map(q=>`<div class="rrow num${(!dis&&q[0]===gr.g)?' cur':''}"><span>${q[0]}등급${(!dis&&q[0]===gr.g)?' <span class="tag">현재</span>':''}</span><span class="mono dim">${q[1]>1?'45% 이상':`부채 ${Math.round(q[1]*100)}% 미만`}</span><span class="mono">월 ${n1(q[2]*100)}%</span><span></span></div>`).join('');
+  const hd=s.hedge&&s.hedge.left>0;
+  const fee=Math.max(0.5,Math.round(p.varC*6*0.05*10)/10);
+  const mkV=simulate(s,s.fuel).varC, hgV=hd?simulate(s,s.hedge.fuel).varC:null;
+  return `<section class="card"><h2>대출</h2>
+      <p class="mono" style="margin-bottom:4px">잔액 ${money(s.loan)} / 한도 300.0억 · 여유 ${n1(room)}억</p>
+      <p class="hint dim" style="font-size:13px;margin-bottom:12px">신용등급 ${dis?'D (경영위기 지정)':gr.g} · 월 이자 ${n1(loanRate(s)*100)}%${dis?' (경영위기 지정으로 인상)':''}. 이번 달 이자는 ${n1(s.loan*loanRate(s))}억이에요.</p>
+      <div class="field"><span class="lab">거래 금액</span><div class="seg" role="group" aria-label="대출 금액">${[10,50,100].map(n=>`<button data-act="loanAmt" data-id="${n}" aria-pressed="${amt===n}">${n}억</button>`).join('')}</div></div>
+      <div class="row2" style="margin-top:12px"><button class="btn" data-act="borrow" ${room>=amt?'':'disabled'}>${amt}억 빌리기</button><button class="btn ghost" data-act="repay" ${s.loan>0&&s.cash>=Math.min(amt,s.loan)?'':'disabled'}>${s.loan>0?Math.min(amt,s.loan)+'억 갚기':'갚을 대출 없음'}</button></div>
+      <button class="btn ghost" style="margin-top:8px" data-act="repayAll" ${s.loan>0&&s.cash>=s.loan?'':'disabled'}>${s.loan>0?`전액 상환 · ${n1(s.loan)}억`:'전액 상환'}</button></section>
+    <section class="card"><h2>신용등급과 이자</h2>
+      <p class="dim" style="font-size:12.5px;margin-bottom:6px">총자산 대비 부채 비율(지금 ${n1(gr.ratio*100)}%)이 낮을수록 이자가 싸요. 경영위기 지정 중에는 월 1.0%예요.</p>${rows}</section>
+    <section class="card"><h2>유가 헤지</h2>
+      <p class="mono" style="margin-bottom:4px">시장 유가 지수 ${Math.round(s.fuel*100)} <span class="dim">(평균 100)</span></p>
+      ${hd?`<p style="margin:6px 0 4px">헤지 중: 지수 <b class="mono">${Math.round(s.hedge.fuel*100)}</b>로 고정 · 남은 기간 <b class="mono">${s.hedge.left}개월</b></p>
+        <p class="mono ${cls(mkV-hgV)}">이번 달 효과 ${signed(mkV-hgV)}</p>
+        <p class="dim" style="font-size:12.5px;margin-top:6px">시장 유가가 헤지 지수보다 높으면 이득이고, 낮으면 손해예요.</p>
+        <button class="btn ghost" style="margin-top:10px" disabled>헤지 진행 중</button>`
+      :`<p class="help" style="margin:6px 0 10px">지금 유가 지수로 6개월 동안 연료비를 고정해요. 유가가 오르면 이득이고 내리면 손해예요. 평균(100)보다 낮을 때 사는 편이 유리해요.</p>
+        <button class="btn" data-act="hedge" ${s.cash>=fee?'':'disabled'}>6개월 헤지 · 수수료 ${n1(fee)}억</button>
+        <p class="dim" style="font-size:12.5px;margin-top:8px">수수료는 6개월치 연료·공항 사용료 예상액의 5%예요.</p>`}</section>`;
+}
+function viewMoney(){
+  const tabs=[['sum','요약'],['pl','손익'],['rt','노선'],['debt','대출·헤지']];
+  const nav=`<div class="seg" role="group" aria-label="재무 메뉴">${tabs.map(([k,n])=>`<button data-act="fin" data-id="${k}" aria-pressed="${ui.fin===k}">${n}</button>`).join('')}</div>`;
+  const p=simulate(s);
+  return nav+({sum:finSum,pl:finPL,rt:finRoutes,debt:finDebt}[ui.fin]||finSum)(p);
+}
+
+function bestRows(){
+  const b=loadBest(); if(!b.length) return '';
+  return '<b>최고 기록</b>'+b.map((x,i)=>`<div class="rrow"><span>${i+1}위 ${esc(x.name)}</span><span>${money(x.nw)}</span><span class="dim">${esc(x.g)}</span></div>`).join('');
+}
+function renderModal(){
+  const m=$('#modal');
+  if(!s.over){m.hidden=true;m.innerHTML='';return}
+  const nw=netWorth(s);
+  if(s.over==='bankrupt'){
+    m.innerHTML=`<div class="card" role="dialog" aria-modal="true"><h2>파산</h2><p class="grade neg">${label(s.m-1)}에 운항 중단</p><p class="help">현금이 바닥나 더 이상 항공사를 운영할 수 없어요. 비용이 수입을 넘지 않도록 운임과 노선을 조절해 보세요.</p><p class="mono" style="margin:12px 0">최종 순자산 ${money(nw)}</p><button class="btn" data-act="restart">다시 도전</button></div>`;
+  }else{
+    const [g,d]=grade(nw);
+    m.innerHTML=`<div class="card" role="dialog" aria-modal="true"><h2>${MONTHS}개월 경영 종료</h2><p class="grade">${g}</p><p class="help">${d}</p><p class="mono" style="margin:12px 0">최종 순자산 ${money(nw)} · 시작 때 ${money(s.hist[0])}<br>경쟁 항공사 포함 ${1+(s.ai||[]).length}곳 중 ${1+(s.ai||[]).filter(x=>x.nw>nw).length}위</p>${s.rank===0?'<p class="grade" style="font-size:15px">새 최고 기록이에요!</p>':''}<div class="mono" style="margin-bottom:12px;font-size:13px">${bestRows()}</div><button class="btn" data-act="restart">새 게임 시작</button></div>`;
+  }
+  m.hidden=false;
+}
+
+const AI_DESC=[
+  '인천·김포에서 단거리와 중거리 노선을 고르게 운영해요. 운임과 서비스가 평균 수준이에요.',
+  '지방 공항을 거점으로 낮은 운임으로 승부해요. 가격에 민감한 승객을 끌어가요.',
+  '인천에서 장거리 노선을 일찍 열고, 높은 운임과 높은 평판으로 승부해요.',
+  '김포·청주·대구·김해에서 국내 지방 노선을 중심으로 운영해요. 지역 수요에 강해요.',
+  '인천에서 장거리 노선 위주로 빠르게 확장해요. 평판이 높은 편이에요.',
+  '공격적인 저가 운임으로 시장에 뛰어든 신생 항공사예요. 가격 경쟁을 걸어와요.',
+  '인천과 김해를 거점으로 중거리 노선을 넓혀 가요. 운임은 평균보다 조금 낮아요.',
+  '김포·대구·김해의 지방 노선을 촘촘히 연결해요. 장거리에는 한참 뒤에 나서요.',
+  '인천·김포에서 높은 서비스와 운임으로 승부해요. 평판이 높은 편이에요.',
+  '인천을 거점으로 북미·유럽 같은 장거리 노선에 일찍 투자해요.',
+  '지방 공항에서 낮은 운임으로 승부해요. 장거리에는 늦게 진출해요.',
+  '인천·김포에서 단거리 노선을 중심으로 운영해요. 평균 수준의 운임을 받아요.'
+];
+function rivalChart(x){
+  const mine=s.hist, th=x.hist||[x.nw], off=Math.max(0,mine.length-th.length);
+  const all=[...mine,...th], mn=Math.min(...all), mx=Math.max(...all), span=Math.max(1,mx-mn);
+  const W=320,H=130,L=34,R=10,T=10,B=20;
+  const X=i=>L+(W-L-R)*i/MONTHS, Y=v=>T+(H-T-B)*(1-(v-mn)/span);
+  const pl=(arr,o)=>arr.map((v,i)=>`${X(i+o).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="순자산 비교">
+    <line class="g" x1="${L}" x2="${W-R}" y1="${Y(mx)}" y2="${Y(mx)}"/><line class="g" x1="${L}" x2="${W-R}" y1="${Y(mn)}" y2="${Y(mn)}"/>
+    <text x="${L-4}" y="${Y(mx)+3}" text-anchor="end">${Math.round(mx)}</text><text x="${L-4}" y="${Y(mn)+3}" text-anchor="end">${Math.round(mn)}</text>
+    <text x="${L}" y="${H-6}">시작</text><text x="${W-R}" y="${H-6}" text-anchor="end">${MONTHS}개월</text>
+    <polyline class="l" points="${pl(mine,0)}"/>
+    <polyline class="l" style="stroke:var(--ai${x.k})" points="${pl(th,off)}"/></svg>`;
+}
+function maHtml(x,sh){
+  const pct=(Math.round(sh*1000)/10).toFixed(1);
+  if(sh>MA_LIMIT) return `<section class="ma"><h3>인수합병 (M&amp;A)</h3><p class="dim" style="font-size:13.5px">시장 점유율이 ${pct}%예요. 10% 이하로 떨어지면 인수할 수 있어요.</p></section>`;
+  const p=acqPackage(x), can=s.cash>=p.price, ask=ui.maConfirm===x.k;
+  const btn=ask
+    ?`<div class="row2"><button class="btn warn" data-act="acquire" data-id="${x.k}" ${can?'':'disabled'}>정말 인수 · ${n1(p.price)}억</button><button class="btn ghost" data-act="maCancel">취소</button></div>`
+    :`<button class="btn" data-act="maAsk" data-id="${x.k}" ${can?'':'disabled'}>${can?`인수하기 · ${n1(p.price)}억`:'현금이 부족해요'}</button>`;
+  return `<section class="ma"><h3>인수합병 (M&amp;A)</h3>
+    <p style="font-size:13.5px">시장 점유율이 ${pct}%로 10% 이하예요. 인수하면 이 항공사의 노선과 항공기를 넘겨받고, 경쟁사가 사라져요.</p>
+    <div class="metrics">
+      <div class="metric"><small>인수 가격</small><b>${n1(p.price)}억</b></div>
+      <div class="metric"><small>넘겨받는 노선</small><b>${p.routeN}개 <span class="dim" style="font-weight:400">(신규 ${p.newRoutes})</span></b></div>
+      <div class="metric"><small>넘겨받는 항공기</small><b>${p.items.length}대</b></div>
+      <div class="metric"><small>내 현금</small><b class="${can?'':'neg'}">${money(s.cash)}</b></div>
+    </div>${btn}
+    <p class="dim" style="font-size:12.5px;margin-top:8px">항공기는 사용 2년 된 상태로 오고, 새로 열리는 노선에 자동 배정돼요. 가격은 그 가치의 80%예요.${isDistress(x)?' 경영위기 지정 기업이라 20% 더 할인돼요.':''}</p></section>`;
+}
+function aiFleetHtml(x){
+  const items=aiFleetItems(x), by={}; items.forEach(it=>{by[it.t]=(by[it.t]||0)+1});
+  const types=Object.keys(AC).filter(t=>by[t]);
+  const seats=types.reduce((t,k)=>t+by[k]*AC[k].seats,0);
+  return `<h3 style="font-size:14px;margin:18px 0 0">보유 기체 (추정)</h3>
+    <p class="dim" style="font-size:12.5px">운항 노선에 필요한 만큼으로 추정한 값이에요. 합계 ${items.length}대 · ${seats.toLocaleString()}석</p>
+    ${types.length?types.map(t=>`<div class="rrow"><span>${acName(t)}</span><span class="mono">${by[t]}대</span><span class="mono dim">${(by[t]*AC[t].seats).toLocaleString()}석</span><span class="mono dim">${AC[t].range.toLocaleString()}km</span></div>`).join(''):'<p class="dim" style="font-size:13.5px">운항 중인 기체가 없어요.</p>'}`;
+}
+function myFleetHtml(){
+  const types=Object.keys(AC).filter(t=>s.fleet.some(a=>a.t===t));
+  const seats=s.fleet.reduce((t,a)=>t+AC[a.t].seats,0);
+  return `<h3 style="font-size:14px;margin:18px 0 0">보유 기체</h3>
+    <p class="dim" style="font-size:12.5px">합계 ${s.fleet.length}대 · ${seats.toLocaleString()}석. 대수, 운항·대기, 평균 정비 상태 순이에요.</p>
+    ${types.length?types.map(t=>{
+      const own=s.fleet.filter(a=>a.t===t), run=own.filter(a=>a.route).length, ls=own.filter(a=>a.lease).length, c=own.reduce((x,a)=>x+cond(a),0)/own.length;
+      return `<div class="rrow"><span>${acName(t)}${ls?` <span class="tag">임대 ${ls}</span>`:''}</span><span class="mono">${own.length}대</span><span class="mono dim">운항 ${run}·대기 ${own.length-run}</span><span class="mono cond-${condCls(c)}">${Math.round(c)}%</span></div>`}).join(''):'<p class="dim" style="font-size:13.5px">보유한 기체가 없어요. 도입 탭에서 구매하거나 임대하세요.</p>'}`;
+}
+function colorHtml(){
+  const used=(s.ai||[]).map(x=>AI_HEX[x.k]), cur=(s.color||DEFAULT_COLOR).toLowerCase();
+  const sw=COLOR_PRESETS.map(([name,hex])=>{
+    const blocked=used.some(u=>colorDist(u,hex)<70), sel=hex===cur;
+    return `<button class="sw${sel?' on':''}" data-act="color" data-id="${hex}" style="--sw:${hex}" aria-label="${name}${blocked&&!sel?' (경쟁사가 쓰는 색)':''}" aria-pressed="${sel}" ${blocked&&!sel?'disabled':''}></button>`}).join('');
+  return `<section class="ma"><h3>항공사 색</h3><div class="sws">${sw}</div>
+    <div class="colrow"><label for="colorInput" class="lab">직접 고르기</label><input type="color" id="colorInput" value="${cur}"><button class="btn ghost" style="width:auto;margin-left:auto" data-act="colorReset" ${s.color?'':'disabled'}>기본 색으로</button></div>
+    <p class="dim" style="font-size:12.5px;margin-top:8px">내 항공사를 나타내는 색이고, 화면의 강조색도 같이 바뀌어요. 경쟁사가 쓰는 색과 비슷한 색은 고를 수 없어요.</p></section>`;
+}
+function renameHtml(){
+  const nm=ui.nameDraft==null?(s.name||'내 항공사'):ui.nameDraft, paid=(s.renames||0)>0;
+  const btn=ui.renameAsk
+    ?`<div class="row2" style="margin-top:10px"><button class="btn warn" data-act="rename">정말 변경 · 2억, 평판 −10점</button><button class="btn ghost" data-act="renameCancel">취소</button></div>`
+    :`<button class="btn" style="margin-top:10px" data-act="rename">${paid?'이름 변경 · 2억, 평판 −10점':'이름 변경 (무료)'}</button>`;
+  return `<section class="ma"><h3>항공사 이름</h3>
+    <div class="field"><label for="nameInput" class="lab">이름 (최대 14자)</label>
+    <input id="nameInput" class="txt" type="text" maxlength="14" value="${esc(nm)}" autocomplete="off"></div>${btn}
+    <p class="dim" style="font-size:12.5px;margin-top:8px">${paid?`이름을 바꿀 때마다 2억과 평판 10점이 줄어요. 지금까지 ${s.renames}번 바꿨어요.`:'처음 한 번은 무료예요. 두 번째부터는 2억과 평판 10점이 줄어요.'}</p></section>`;
+}
+function renderMine(el){
+  const sim=simulate(s), sh=shares(s).me||0, nw=netWorth(s);
+  const fleetN=s.fleet.length, leased=s.fleet.filter(a=>a.lease).length;
+  const avgCond=fleetN?s.fleet.reduce((t,a)=>t+cond(a),0)/fleetN:100;
+  const open=ROUTES.filter(r=>s.routes[r.id].open);
+  const avgFare=sim.paxTot?sim.fareW/sim.paxTot:1;
+  const contested=open.filter(r=>(s.ai||[]).some(x=>x.routes[r.id])).length;
+  const rank=1+(s.ai||[]).filter(x=>x.nw>nw).length;
+  const byId={}; sim.rows.forEach(w=>{byId[w.r.id]=w});
+  const groups=Object.keys(AIRPORTS).map(ap=>{
+    const list=open.filter(r=>r.from===ap).sort((a,b)=>a.dist-b.dist); if(!list.length) return '';
+    return `<h3 class="gh">${AIRPORTS[ap]} 출발 · ${list.length}개</h3>`+list.map(r=>{
+      const w=byId[r.id], rivals=(s.ai||[]).filter(x=>x.routes[r.id]);
+      return `<div class="rrow"><span>${r.to} ${rivals.map(x=>`<i class="dot" style="--c:var(--ai${x.k});margin-right:2px"></i>`).join('')}</span><span class="mono dim">${w.n}대</span><span class="mono">${w.seats?Math.round(w.lf*100)+'%':'—'}</span><span class="mono ${cls(w.profit)}">${w.n?signed(w.profit):'—'}</span></div>`}).join('');
+  }).join('');
+  const acq=(s.acq||[]).length?`<p class="dim" style="font-size:13.5px;margin:4px 0 0">인수한 항공사: ${s.acq.join(', ')}</p>`:'';
+  el.innerHTML=`<button class="sheet-back" data-act="closeRival" aria-label="닫기"></button>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-label="${myName()} 정보" style="--c:var(--accent)">
+      <div class="rt-head"><div><h2 style="margin:0 0 4px"><i class="dot"></i>${myName()}</h2><p class="dim" style="font-size:13.5px">${label(Math.min(s.m,MONTHS-1))} 기준 · 서비스 ${SVC_NAMES[s.svc]} · 마케팅 ${MKT_COST[s.mkt]?MKT_COST[s.mkt]+'억':'없음'}</p></div><button class="tag" data-act="closeRival">닫기</button></div>
+      <div class="metrics">
+        <div class="metric"><small>순자산</small><b>${money(nw)}</b></div>
+        <div class="metric"><small>순위</small><b>${rank}위 / ${1+(s.ai||[]).length}곳</b></div>
+        <div class="metric"><small>현금</small><b class="${s.cash<0?'neg':''}">${money(s.cash)}</b></div>
+        <div class="metric"><small>대출 잔액</small><b>${money(s.loan)}</b></div>
+        <div class="metric"><small>평판</small><b>${Math.round(s.rep)} / 100</b></div>
+        <div class="metric"><small>시장 점유율 (추정)</small><b>${(Math.round(sh*1000)/10).toFixed(1)}%</b></div>
+        <div class="metric"><small>이번 달 예상 손익</small><b class="${cls(sim.net)}">${signed(sim.net)}</b></div>
+        <div class="metric"><small>월 탑승객 (탑승률)</small><b>${Math.round(sim.paxTot).toLocaleString()}명 <span class="dim" style="font-weight:400">(${sim.seatsTot?Math.round(sim.paxTot/sim.seatsTot*100):0}%)</span></b></div>
+        <div class="metric"><small>운항 노선</small><b>${open.length}개</b></div>
+        <div class="metric"><small>경쟁 중인 노선</small><b>${contested}개</b></div>
+        <div class="metric"><small>보유 항공기</small><b>${fleetN}대 <span class="dim" style="font-weight:400">(임대 ${leased})</span></b></div>
+        <div class="metric"><small>평균 정비 상태</small><b class="cond-${condCls(avgCond)}">${Math.round(avgCond)}%</b></div>
+      </div>
+      <p class="dim" style="font-size:13.5px">평균 운임은 기준의 ${Math.round(avgFare*100)}% 수준이에요.</p>${acq}
+      ${isDistress(s)?`<p class="cond-bad" style="font-size:13.5px;margin:8px 0 0">경영위기기업으로 지정돼 평판 하락, 이자 인상, 신규 노선 개설 불가, 임대 보증금 2배 패널티를 받고 있어요.</p>`:''}
+      ${renameHtml()}
+      ${colorHtml()}
+      ${myFleetHtml()}
+      <h3 style="font-size:14px;margin:18px 0 2px">순자산 추이 <span class="dim" style="font-weight:400;font-size:12.5px">(억원)</span></h3>
+      ${chart()}
+      <h3 style="font-size:14px;margin:18px 0 0">운항 노선</h3>
+      <p class="dim" style="font-size:12.5px">항공기 수, 탑승률, 월 손익(추정) 순이에요. 색 점은 같은 노선을 운항하는 경쟁사예요.</p>
+      ${groups||'<p class="dim" style="font-size:13.5px">아직 개설한 노선이 없어요.</p>'}
+    </div>`;
+  el.hidden=false;
+}
+function renderSheet(){
+  const el=$('#sheet');
+  if(ui.rival==='me'){renderMine(el);return}
+  const x=ui.rival==null?null:(s.ai||[]).find(a=>a.k===ui.rival);
+  if(!x){ui.rival=null;el.hidden=true;el.innerHTML='';return}
+  const d=AI_DEF[x.k], rts=Object.keys(x.routes).map(id=>ROUTES.find(r=>r.id===id)).filter(Boolean);
+  const avgFare=rts.length?rts.reduce((t,r)=>t+x.routes[r.id].fare,0)/rts.length:d.fare;
+  const overlap=rts.filter(r=>s.routes[r.id]&&s.routes[r.id].open).length;
+  const sh=shares(s)[x.k]||0, lastD=(x.hist&&x.hist.length>1)?x.hist[x.hist.length-1]-x.hist[x.hist.length-2]:0, crisis=isDistress(x);
+  const groups=Object.keys(AIRPORTS).map(ap=>{
+    const list=rts.filter(r=>r.from===ap).sort((a,b)=>a.dist-b.dist); if(!list.length) return '';
+    return `<h3 class="gh">${AIRPORTS[ap]} 출발 · ${list.length}개</h3>`+list.map(r=>{
+      const c=x.routes[r.id], mine=s.routes[r.id]&&s.routes[r.id].open;
+      return `<div class="rrow"><span>${r.to}${mine?' <span class="tag">경쟁 중</span>':''}</span><span class="mono dim">${r.dist.toLocaleString()}km</span><span class="mono">${'▮'.repeat(c.cap)}${'▯'.repeat(3-c.cap)}</span><span class="mono">${Math.round(c.fare*100)}%</span></div>`}).join('');
+  }).join('');
+  el.innerHTML=`<button class="sheet-back" data-act="closeRival" aria-label="닫기"></button>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-label="${d.name} 정보" style="--c:var(--ai${x.k})">
+      <div class="rt-head"><div><h2 style="margin:0 0 4px"><i class="dot"></i>${d.name}</h2><p class="dim" style="font-size:13.5px"><b>${d.style}</b> · ${AI_DESC[x.k]}</p></div><button class="tag" data-act="closeRival">닫기</button></div>
+      <div class="metrics">
+        <div class="metric"><small>순자산 (추정)</small><b>${money(x.nw)}</b></div>
+        <div class="metric"><small>${esc(d.name)} 이번달 수익</small>${(x.hist&&x.hist.length>1)?`<b class="${cls(x.hist[x.hist.length-1]-x.hist[x.hist.length-2])}">${signed(x.hist[x.hist.length-1]-x.hist[x.hist.length-2])}</b>`:'<b class="dim">—</b>'}</div>
+        <div class="metric"><small>평판</small><b>${Math.round(x.rep)} / 100</b></div>
+        <div class="metric"><small>운항 노선</small><b>${rts.length}개</b></div>
+        <div class="metric"><small>평균 운임 수준</small><b>기준의 ${Math.round(avgFare*100)}%</b></div>
+        <div class="metric"><small>나와 겹치는 노선</small><b>${overlap}개</b></div>
+        <div class="metric"><small>시장 점유율 (추정)</small><b class="${sh<=MA_LIMIT?'pos':''}">${(Math.round(sh*1000)/10).toFixed(1)}%</b></div>
+        <div class="metric"><small>정비 상태 (추정)</small><b class="cond-${condCls(aiCond(x))}">${Math.round(aiCond(x))}%${x.mxNow?' <span class="tag">정비 중</span>':''}</b></div>
+        <div class="metric"><small>정비 방침</small><b>${aiMxPolicy(d).name} <span class="dim" style="font-weight:400">${aiMxPolicy(d).trig}% 아래면 정비</span></b></div>
+        <div class="metric"><small>경영 상태</small><b class="${crisis?'neg':''}">${crisis?'경영위기 지정':'정상'}</b></div>
+      </div>
+      <h3 style="font-size:14px;margin:4px 0 2px">순자산 추이</h3>
+      ${rivalChart(x)}
+      <div class="legend"><span><i class="dot" style="--c:var(--accent)"></i>${myName()}</span><span><i class="dot" style="--c:var(--ai${x.k})"></i>${d.name}</span></div>
+      ${crisis?`<p class="cond-bad" style="font-size:13.5px;margin:8px 0 0">경영위기기업으로 지정돼 평판이 매달 3점 깎이고, 신규 취항을 못 하고, 금융비용이 늘었어요. 인수 가격은 20% 할인돼요.</p>`:''}
+      ${(aiCond(x)<MX_LIMIT&&rts.length)?`<p class="cond-bad" style="font-size:13.5px;margin:8px 0 0">정비 상태가 ${MX_LIMIT}% 미만이라 이 항공사의 평판이 깎이고 있어요.</p>`:''}
+      ${maHtml(x,sh)}
+      ${aiFleetHtml(x)}
+      <h3 style="font-size:14px;margin:18px 0 0">운항 노선</h3>
+      <p class="dim" style="font-size:12.5px">▮은 운항 규모, %는 기준 운임 대비예요.</p>
+      ${groups}
+    </div>`;
+  el.hidden=false;
+}
+function render(){
+  applyTheme();
+  renderTop();
+  $('#view').innerHTML={home:viewHome,routes:viewRoutes,fleet:viewFleet,mgmt:viewMgmt,money:viewMoney}[ui.tab]();
+  renderModal();
+  renderSheet();
+}
+let toastT;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2400)}
+
+/* ---- 조작 ---- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'); if(!b||b.disabled) return;
+  const a=b.dataset.act, id=b.dataset.id, t=b.dataset.t;
+  if(a!=='confirmNew') ui.confirmNew=false;
+  if(a==='tab'){ui.tab=id;window.scrollTo(0,0)}
+  else if(a==='next'){if(!s.over){nextMonth();window.scrollTo(0,0)}}
+  else if(a==='hm'){ui.home=id}
+  else if(a==='goto'){const [tb,sub]=id.split(':'); ui.tab=tb; if(sub){if(tb==='money') ui.fin=sub; if(tb==='home') ui.home=sub} window.scrollTo(0,0)}
+  else if(a==='wage'){s.wage=+id}
+  else if(a==='loy'){s.loyal=+id}
+  else if(a==='svc'){s.svc=+id}
+  else if(a==='mkt'){s.mkt=+id}
+  else if(a==='open'){const r=ROUTES.find(x=>x.id===id); if(!isAvail(s,id)) return; if(isDistress(s)){toast('경영위기 지정 중에는 노선을 열 수 없어요.');return} if(s.cash<r.open){toast('현금이 부족해요.');return} s.cash-=r.open; s.routes[id].open=true; toast(`${r.name} 노선을 열었어요.`)}
+  else if(a==='add'){const r=ROUTES.find(x=>x.id===id); const ac=s.fleet.find(x=>!x.route&&x.t===t); if(ac&&flights(t,r)>0) ac.route=id}
+  else if(a==='rem'){const ac=s.fleet.find(x=>x.route===id&&x.t===t); if(ac) ac.route=null}
+  else if(a==='mx'){const ac=s.fleet.find(x=>x.id===+id); if(ac){
+    if(ac.mx){ac.mx=false; s.cash+=mxCost(ac)}
+    else{const c=mxCost(ac); if(s.cash<c){toast('정비 비용이 부족해요.');return} s.cash-=c; ac.mx=true}}}
+  else if(a==='mgToggle'){ui.mgOpen=ui.mgOpen||{}; ui.mgOpen[id]=!mgOpen(id)}
+  else if(a==='mgAll'){ui.mgOpen=ui.mgOpen||{}; Object.keys(AC).forEach(k=>{ui.mgOpen[k]=(id==='open')})}
+  else if(a==='mxGrpBad'||a==='mxGrpAll'){
+    const list=s.fleet.filter(x=>x.t===id&&!x.mx&&(a==='mxGrpBad'?cond(x)<MX_LIMIT:cond(x)<99.5)), tot=list.reduce((x,y)=>x+mxCost(y),0);
+    if(!list.length) return;
+    if(s.cash<tot){toast('정비 비용이 부족해요.');return}
+    s.cash-=tot; list.forEach(x=>{x.mx=true}); toast(`${AC[id].short} ${list.length}대 정비를 예약했어요.`)}
+  else if(a==='mxGrpCancel'){const list=s.fleet.filter(x=>x.t===id&&x.mx); list.forEach(x=>{x.mx=false; s.cash+=mxCost(x)}); toast(`${AC[id].short} ${list.length}대 정비 예약을 취소했어요.`)}
+  else if(a==='mxall'){const list=s.fleet.filter(x=>cond(x)<MX_LIMIT&&!x.mx), tot=list.reduce((x,y)=>x+mxCost(y),0);
+    if(s.cash<tot){toast('정비 비용이 부족해요.');return} s.cash-=tot; list.forEach(x=>{x.mx=true}); toast(`${list.length}대 정비를 예약했어요.`)}
+  else if(a==='qty'){ui.qty=+id}
+  else if(a==='rf'){ui.rf=id}
+  else if(a==='ap'){ui.ap=id}
+  else if(a==='df'){ui.df=id}
+  else if(a==='rival'){ui.rival=id==='me'?'me':+id;ui.maConfirm=null;ui.nameDraft=null;ui.renameAsk=false}
+  else if(a==='closeRival'){ui.rival=null;ui.maConfirm=null;ui.nameDraft=null;ui.renameAsk=false}
+  else if(a==='renameCancel'){ui.renameAsk=false}
+  else if(a==='color'){if(!setColor(id)) return; toast('항공사 색을 바꿨어요.')}
+  else if(a==='colorReset'){s.color=null; applyTheme()}
+  else if(a==='rename'){
+    const raw=(ui.nameDraft==null?(s.name||'내 항공사'):ui.nameDraft).trim().replace(/\s+/g,' ');
+    const cur=s.name||'내 항공사', paid=(s.renames||0)>0;
+    if(!raw){toast('이름을 입력하세요.');return}
+    if(raw===cur){toast('지금 이름과 같아요.');return}
+    if(AI_DEF.some(d=>d.name.replace(/\s/g,'')===raw.replace(/\s/g,''))){toast('경쟁 항공사와 같은 이름은 쓸 수 없어요.');return}
+    if(paid&&s.cash<2){toast('이름 변경 비용 2억이 부족해요.');return}
+    if(paid&&!ui.renameAsk){ui.renameAsk=true}
+    else{
+      if(paid){s.cash-=2;s.rep=clamp(s.rep-10,0,100)}
+      s.name=raw; s.renames=(s.renames||0)+1; ui.nameDraft=null; ui.renameAsk=false;
+      toast(`항공사 이름을 '${raw}'(으)로 바꿨어요.`);
+    }
+  }
+  else if(a==='maAsk'){ui.maConfirm=+id}
+  else if(a==='maCancel'){ui.maConfirm=null}
+  else if(a==='acquire'){acquire(+id)}
+  else if(a==='buy'){const q=ui.qty,p=AC[t].price*q; if(s.cash<p){toast('현금이 부족해요. 대출이나 임대를 써 보세요.');return} s.cash-=p; for(let i=0;i<q;i++) s.fleet.push({id:s.nextId++,t,route:null,age:0}); toast(`${AC[t].short} ${q}대를 들여왔어요. 노선에 배정하세요.`)}
+  else if(a==='lease'){const q=ui.qty,dep=AC[t].price*LEASE*(isDistress(s)?4:2); if(s.cash<dep*q){toast('보증금이 부족해요.');return} s.cash-=dep*q; for(let i=0;i<q;i++) s.fleet.push({id:s.nextId++,t,route:null,age:0,lease:true,dep}); toast(`${AC[t].short} ${q}대를 임대했어요. 노선에 배정하세요.`)}
+  else if(a==='sell'){const list=s.fleet.filter(x=>!x.route&&!x.lease&&x.t===t).sort((x,y)=>y.age-x.age).slice(0,ui.qty); list.forEach(x=>{s.cash+=book(x)*0.9}); s.fleet=s.fleet.filter(x=>!list.includes(x))}
+  else if(a==='return'){const list=s.fleet.filter(x=>!x.route&&x.lease&&x.t===t).slice(0,ui.qty); list.forEach(x=>{s.cash+=x.dep||0}); s.fleet=s.fleet.filter(x=>!list.includes(x)); toast('임대 기체를 반납하고 보증금을 돌려받았어요.')}
+  else if(a==='fin'){ui.fin=id}
+  else if(a==='loanAmt'){ui.loanAmt=+id}
+  else if(a==='borrow'){const amt=ui.loanAmt||50; if(s.loan+amt>300){toast('대출 한도 300억을 넘어요.');return} s.loan+=amt; s.cash+=amt; toast(`${amt}억을 빌렸어요.`)}
+  else if(a==='repay'){const x=Math.min(ui.loanAmt||50,s.loan); if(s.cash<x){toast('현금이 부족해요.');return} s.loan-=x; s.cash-=x; toast(`${x}억을 갚았어요.`)}
+  else if(a==='repayAll'){if(s.cash<s.loan){toast('현금이 부족해요.');return} s.cash-=s.loan; s.loan=0; toast('대출을 모두 갚았어요.')}
+  else if(a==='hedge'){
+    if(s.hedge&&s.hedge.left>0){toast('이미 헤지 중이에요.');return}
+    const fee=Math.max(0.5,Math.round(simulate(s).varC*6*0.05*10)/10);
+    if(s.cash<fee){toast('헤지 비용이 부족해요.');return}
+    s.cash-=fee; s.hedge={fuel:s.fuel,left:6,fee,done:false}; toast(`유가 지수 ${Math.round(s.fuel*100)}로 6개월 고정했어요.`)}
+  else if(a==='confirmNew'){ui.confirmNew=true}
+  else if(a==='saveOut'){ui.saveBox='out'} else if(a==='saveIn'){ui.saveBox='in'} else if(a==='saveClose'){ui.saveBox=null}
+  else if(a==='saveCopy'){const t=document.querySelector('#saveText'); try{navigator.clipboard.writeText(t.value).then(()=>toast('복사했어요'),()=>{t.select();toast('직접 복사해 주세요')})}catch(e){t.select();toast('직접 복사해 주세요')}}
+  else if(a==='saveLoad'){const o=decodeSave((document.querySelector('#saveText')||{}).value||''); if(!o) toast('저장 코드가 올바르지 않아요'); else {s=o;ui.saveBox=null;ui.tab='home';ui.home='now';toast('불러왔어요')}}
+  else if(a==='cancelNew'){ui.confirmNew=false}
+  else if(a==='restart'){s=newState();ui.tab='home';ui.confirmNew=false;window.scrollTo(0,0)}
+  save(); render();
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='nameInput'){ui.nameDraft=e.target.value;return}
+  const id=e.target.dataset&&e.target.dataset.fare; if(!id) return;
+  const r=ROUTES.find(x=>x.id===id), v=+e.target.value;
+  s.routes[id].fare=v;
+  $('#fv-'+id).textContent=`${n1(refFare(r)*v)}만원 (기준의 ${Math.round(v*100)}%)`;
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='colorInput'){if(setColor(e.target.value)) save(); render(); return}
+  if(e.target.dataset&&e.target.dataset.fare){save();render()}
+});
+if(typeof MutationObserver!=='undefined'&&document.documentElement&&document.documentElement.nodeType){new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}
+if(window.matchMedia){try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.rival!=null){ui.rival=null;renderSheet()}});
+render();
+</script>
+</body>
+</html>
+
+</body></html>
